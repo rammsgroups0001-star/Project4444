@@ -3,48 +3,63 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>RAMMS GROUPS // AI Spatial Laser Harp &amp; Synth</title>
-  <meta name="theme-color" content="#040711">
+  <title>Hand Tracker Pro</title>
+  <meta name="theme-color" content="#0B0E14">
 
+  <!-- Pinned Fast MediaPipe Hands -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.js" crossorigin="anonymous"></script>
 
   <style>
     :root {
-      --bg: #040711;
-      --glass: rgba(10, 17, 34, 0.85);
-      --border: rgba(56, 189, 248, 0.28);
-      --cyan: #38BDF8;
-      --purple: #A855F7;
-      --emerald: #10B981;
-      --gold: #F59E0B;
-      --text: #F8FAFC;
+      --bg-dark: #0B0E14;
+      --panel-bg: #131722;
+      --card-bg: #1A202E;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #F1F5F9;
       --muted: #94A3B8;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --cyan: #38BDF8;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body, html {
       width: 100vw;
       height: 100dvh;
-      overflow: hidden;
-      background: var(--bg);
+      background: var(--bg-dark);
       color: var(--text);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
-    #stage {
+    /* Main Camera & Hologram Viewport */
+    .viewport-wrap {
+      flex: 1;
       position: relative;
-      width: 100%;
-      height: 100%;
+      margin: 10px 12px 6px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #05070B;
+      border: 1px solid var(--border);
     }
 
     video {
-      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      opacity: 0.72;
     }
 
     canvas {
@@ -55,117 +70,198 @@
       display: block;
     }
 
-    /* Top HUD */
-    .hud-top {
+    /* 4 Corner Viewfinder Brackets */
+    .bracket {
       position: absolute;
-      top: 12px;
-      left: 14px;
-      right: 14px;
-      z-index: 20;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 12px;
-      backdrop-filter: blur(12px);
+      width: 24px;
+      height: 24px;
+      border-color: rgba(255, 255, 255, 0.7);
+      border-style: solid;
+      pointer-events: none;
+      z-index: 10;
     }
+    .b-tl { top: 14px; left: 14px; border-width: 2px 0 0 2px; }
+    .b-tr { top: 14px; right: 14px; border-width: 2px 2px 0 0; }
+    .b-bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; }
+    .b-br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; }
 
-    .brand h1 {
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      color: var(--cyan);
-    }
-
-    .brand p {
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .pills {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .pill {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 5px 10px;
-      border-radius: 6px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--cyan);
-    }
-
-    .pill.note {
-      background: rgba(168, 85, 247, 0.18);
-      border-color: rgba(168, 85, 247, 0.45);
-      color: #E9D5FF;
-    }
-
-    /* Bottom Controls */
-    .hud-bottom {
+    /* Top-Left Telemetry Overlay (Matches Video HUD) */
+    .hud-stats {
       position: absolute;
-      bottom: 14px;
-      left: 14px;
-      right: 14px;
-      z-index: 20;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: var(--glass);
-      border: 1px solid var(--border);
+      top: 22px;
+      left: 24px;
+      z-index: 12;
+      background: rgba(10, 14, 22, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
       padding: 10px 14px;
-      border-radius: 12px;
-      backdrop-filter: blur(12px);
-    }
-
-    .wave-modes {
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 105px;
+      pointer-events: none;
     }
 
-    .mode-btn {
-      padding: 6px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
+    .stat-item .lbl {
+      font-size: 9px;
+      font-weight: 700;
       color: var(--muted);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .stat-item .val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--emerald);
+      margin-top: 1px;
+    }
+
+    /* Bottom Control Deck */
+    .control-deck {
+      background: var(--panel-bg);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .section-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .row-title {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Theme Pills Row */
+    .theme-pills {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .theme-pills::-webkit-scrollbar { display: none; }
+
+    .theme-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .theme-btn .swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .theme-btn.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--amber);
+      color: #FFF;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+    }
+
+    /* Sliders Grid */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .sliders-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    }
+
+    .slider-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .slider-head span:last-child {
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      background: #2A3245;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+    }
+
+    /* Rendering Options Toggles */
+    .render-toggles {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+    }
+    .render-toggles::-webkit-scrollbar { display: none; }
+
+    .opt-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 6px;
       font-size: 10px;
       font-weight: 800;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
       cursor: pointer;
+      transition: all 0.15s;
     }
 
-    .mode-btn.active {
-      background: rgba(56, 189, 248, 0.25);
-      border-color: var(--cyan);
-      color: #fff;
-    }
-
-    .hint-text {
-      font-size: 10px;
-      color: var(--muted);
-    }
-
-    .hint-text strong {
-      color: var(--gold);
+    .opt-btn.active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--emerald);
+      color: #6EE7B7;
     }
 
     /* Start Overlay */
-    #startScreen {
+    #startOverlay {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: radial-gradient(circle at center, #0E1B36 0%, #040711 100%);
+      background: radial-gradient(circle at center, #151C2C 0%, #0B0E14 100%);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -174,363 +270,395 @@
       padding: 24px;
     }
 
-    .badge {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--gold);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      padding: 6px 16px;
-      border-radius: 99px;
-      margin-bottom: 16px;
-    }
-
-    #startScreen h2 {
-      font-size: clamp(24px, 4.5vw, 38px);
+    #startOverlay h1 {
+      font-size: 28px;
       font-weight: 900;
       letter-spacing: 1.5px;
-      margin-bottom: 10px;
+      color: #FFF;
+      margin-bottom: 8px;
     }
 
-    #startScreen h2 span {
-      color: var(--cyan);
+    #startOverlay h1 span {
+      color: var(--amber);
     }
 
-    #startScreen p {
-      max-width: 520px;
-      font-size: 13px;
+    #startOverlay p {
+      max-width: 460px;
+      font-size: 12px;
       color: var(--muted);
       line-height: 1.6;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
 
     .launch-btn {
-      padding: 15px 36px;
-      border-radius: 12px;
-      border: 1px solid var(--cyan);
-      background: linear-gradient(135deg, #0284C7, #7C3AED);
-      color: #fff;
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #FFF;
+      border: none;
+      padding: 14px 34px;
+      border-radius: 10px;
       font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 1.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
       cursor: pointer;
-      box-shadow: 0 8px 28px rgba(56, 189, 248, 0.35);
+      box-shadow: 0 8px 25px rgba(245, 158, 11, 0.35);
     }
   </style>
 </head>
 <body>
 
-  <div id="startScreen">
-    <div class="badge">RAMMS GROUPS // PROJECT 05</div>
-    <h2>AI SPATIAL <span>LASER HARP</span></h2>
+  <div id="startOverlay">
+    <h1>HAND TRACKER <span>PRO</span></h1>
     <p>
-      Play real-time synthesized music in mid-air without touching the screen. Pluck the 7 Neon Laser Strings with your fingers and move your second hand up or down to modulate synth resonance.
+      Real-Time Dual-Hand AI Skeleton, Cross-Hand Energy Bridge, Particle Emitter &amp; Live Visual Theme Engine.
     </p>
-    <button id="startBtn" class="launch-btn" onclick="initLaserHarp()">ACTIVATE AUDIO &amp; CAMERA</button>
+    <button id="btnStart" class="launch-btn" onclick="startTracker()">ACTIVATE HAND TRACKER</button>
   </div>
 
-  <div id="stage">
-    <video id="cam" playsinline muted></video>
-    <canvas id="canvas"></canvas>
+  <!-- Main Viewport -->
+  <div class="viewport-wrap">
+    <video id="webcam" playsinline muted></video>
+    <canvas id="fxCanvas"></canvas>
 
-    <div class="hud-top">
-      <div class="brand">
-        <h1>SPATIAL LASER HARP // SYNTH OS</h1>
-        <p>TATA DAV SCHOOL EXHIBITION • TOUCHLESS WEB AUDIO</p>
+    <div class="bracket b-tl"></div>
+    <div class="bracket b-tr"></div>
+    <div class="bracket b-bl"></div>
+    <div class="bracket b-br"></div>
+
+    <!-- Top-Left Live HUD Stats -->
+    <div class="hud-stats">
+      <div class="stat-item">
+        <div class="lbl">HANDS</div>
+        <div class="val" id="hudHands">0</div>
       </div>
-      <div class="pills">
-        <span class="pill note" id="notePill">NOTE: READY</span>
-        <span class="pill" id="freqPill">440 Hz</span>
+      <div class="stat-item">
+        <div class="lbl">LANDMARKS</div>
+        <div class="val" id="hudLandmarks">0</div>
+      </div>
+      <div class="stat-item">
+        <div class="lbl">MODE</div>
+        <div class="val" id="hudMode" style="color:#F59E0B;">LAVA</div>
+      </div>
+      <div class="stat-item">
+        <div class="lbl">STATUS</div>
+        <div class="val" id="hudStatus">SEARCHING</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Control Deck -->
+  <div class="control-deck">
+    <!-- Visual Themes -->
+    <div class="section-row">
+      <div class="row-title">VISUAL THEME</div>
+      <div class="theme-pills" id="themeRow"></div>
+    </div>
+
+    <!-- Sliders -->
+    <div class="sliders-grid">
+      <div class="slider-box">
+        <div class="slider-head"><span>LINE THICKNESS</span><span id="valThick">6 px</span></div>
+        <input type="range" id="rngThick" min="1" max="16" value="6" oninput="updateSliders()">
+      </div>
+      <div class="slider-box">
+        <div class="slider-head"><span>GLOW INTENSITY</span><span id="valGlow">35</span></div>
+        <input type="range" id="rngGlow" min="0" max="60" value="35" oninput="updateSliders()">
+      </div>
+      <div class="slider-box">
+        <div class="slider-head"><span>HUE SPEED</span><span id="valHue">5.0</span></div>
+        <input type="range" id="rngHue" min="0" max="20" step="0.5" value="5.0" oninput="updateSliders()">
+      </div>
+      <div class="slider-box">
+        <div class="slider-head"><span>POINT SIZE</span><span id="valPoint">8 px</span></div>
+        <input type="range" id="rngPoint" min="2" max="18" value="8" oninput="updateSliders()">
       </div>
     </div>
 
-    <div class="hud-bottom">
-      <div class="wave-modes">
-        <button class="mode-btn active" onclick="setWave('triangle', this)">HARP (TRIANGLE)</button>
-        <button class="mode-btn" onclick="setWave('sine', this)">FLUTE (SINE)</button>
-        <button class="mode-btn" onclick="setWave('sawtooth', this)">CYBER SYNTH (SAW)</button>
-      </div>
-      <div class="hint-text">
-        <strong>PLUCK LASER BEAMS</strong> IN AIR TO PLAY • <strong>2ND HAND HEIGHT:</strong> ECHO FILTER
+    <!-- Rendering Options -->
+    <div class="section-row">
+      <div class="row-title">RENDERING OPTIONS</div>
+      <div class="render-toggles">
+        <button class="opt-btn active" id="optSkeleton" onclick="toggleOpt('skeleton', this)">SKELETON</button>
+        <button class="opt-btn active" id="optDots" onclick="toggleOpt('dots', this)">DOTS</button>
+        <button class="opt-btn active" id="optCross" onclick="toggleOpt('crossConnect', this)">CROSS CONNECT</button>
+        <button class="opt-btn active" id="optParticles" onclick="toggleOpt('particles', this)">PARTICLES</button>
+        <button class="opt-btn" id="optMirror" onclick="toggleOpt('mirrorBoth', this)">MIRROR BOTH</button>
+        <button class="opt-btn" id="optIds" onclick="toggleOpt('landmarkIds', this)">LANDMARK IDs</button>
       </div>
     </div>
   </div>
 
 <script>
-  const video = document.getElementById('cam');
-  const canvas = document.getElementById('canvas');
+  const video = document.getElementById('webcam');
+  const canvas = document.getElementById('fxCanvas');
   const ctx = canvas.getContext('2d');
-  const notePill = document.getElementById('notePill');
-  const freqPill = document.getElementById('freqPill');
 
-  let W = window.innerWidth;
-  let H = window.innerHeight;
+  const hudHands = document.getElementById('hudHands');
+  const hudLandmarks = document.getElementById('hudLandmarks');
+  const hudMode = document.getElementById('hudMode');
+  const hudStatus = document.getElementById('hudStatus');
 
-  function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
+  let W = 0, H = 0;
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    W = canvas.width = rect.width;
+    H = canvas.height = rect.height;
   }
-  window.addEventListener('resize', resize);
-  resize();
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
 
-  // Indian Sargam + Western Scale Frequencies (C4 Major / Bilawal Thaat)
-  const STRINGS = [
-    { label: 'SA (C4)',  freq: 261.63, color: '#38BDF8', glow: 0 },
-    { label: 'RE (D4)',  freq: 293.66, color: '#818CF8', glow: 0 },
-    { label: 'GA (E4)',  freq: 329.63, color: '#A855F7', glow: 0 },
-    { label: 'MA (F4)',  freq: 349.23, color: '#EC4899', glow: 0 },
-    { label: 'PA (G4)',  freq: 392.00, color: '#F43F5E', glow: 0 },
-    { label: 'DHA (A4)', freq: 440.00, color: '#F59E0B', glow: 0 },
-    { label: 'NI (B4)',  freq: 493.88, color: '#10B981', glow: 0 },
-    { label: 'SA\' (C5)',freq: 523.25, color: '#38BDF8', glow: 0 }
+  // 8 Visual Themes matching the reference project
+  const THEMES = [
+    { name: 'Rainbow',   primary: '#FF3B30', secondary: '#34C759', dot: '#FFD60A', rainbow: true },
+    { name: 'Cyberpunk', primary: '#FF007F', secondary: '#00F0FF', dot: '#FFE600', rainbow: false },
+    { name: 'Lava',      primary: '#FF5500', secondary: '#FFAA00', dot: '#FFF066', rainbow: false },
+    { name: 'Ocean',     primary: '#00B4D8', secondary: '#0077B6', dot: '#90E0EF', rainbow: false },
+    { name: 'Galaxy',    primary: '#A855F7', secondary: '#EC4899', dot: '#E9D5FF', rainbow: false },
+    { name: 'Sakura',    primary: '#FF758F', secondary: '#FFB3C1', dot: '#FFF0F3', rainbow: false },
+    { name: 'Matrix',    primary: '#00FF41', secondary: '#008F11', dot: '#CCFFCC', rainbow: false },
+    { name: 'Neon',      primary: '#39FF14', secondary: '#00FFFF', dot: '#FFFFFF', rainbow: false }
   ];
 
-  let audioCtx = null;
-  let analyser = null;
-  let filterNode = null;
-  let waveType = 'triangle';
-  let handPoints = [];
-  let prevFingerX = {};
-  let ripples = [];
+  let activeThemeIdx = 2; // Default: Lava (shown in screenshot)
+  let lineThickness = 6;
+  let glowIntensity = 35;
+  let hueSpeed = 5.0;
+  let pointSize = 8;
+  let huePhase = 0;
 
-  function setWave(type, btn) {
-    waveType = type;
-    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+  const opts = {
+    skeleton: true,
+    dots: true,
+    crossConnect: true,
+    particles: true,
+    mirrorBoth: false,
+    landmarkIds: false
+  };
+
+  // Build Theme Buttons
+  const themeRow = document.getElementById('themeRow');
+  THEMES.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'theme-btn' + (i === activeThemeIdx ? ' active' : '');
+    btn.innerHTML = `<span class="swatch" style="background:${t.primary}"></span>${t.name}`;
+    btn.onclick = () => {
+      activeThemeIdx = i;
+      document.querySelectorAll('.theme-btn').forEach((b, idx) => b.classList.toggle('active', idx === i));
+      hudMode.innerText = t.name.toUpperCase();
+      hudMode.style.color = t.primary;
+    };
+    themeRow.appendChild(btn);
+  });
+
+  function updateSliders() {
+    lineThickness = parseInt(document.getElementById('rngThick').value, 10);
+    glowIntensity = parseInt(document.getElementById('rngGlow').value, 10);
+    hueSpeed = parseFloat(document.getElementById('rngHue').value);
+    pointSize = parseInt(document.getElementById('rngPoint').value, 10);
+
+    document.getElementById('valThick').innerText = `${lineThickness} px`;
+    document.getElementById('valGlow').innerText = `${glowIntensity}`;
+    document.getElementById('valHue').innerText = hueSpeed.toFixed(1);
+    document.getElementById('valPoint').innerText = `${pointSize} px`;
   }
 
-  function setupAudio() {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    audioCtx = new AudioContext();
-
-    filterNode = audioCtx.createBiquadFilter();
-    filterNode.type = 'lowpass';
-    filterNode.frequency.value = 1800;
-
-    analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 128;
-
-    filterNode.connect(analyser);
-    analyser.connect(audioCtx.destination);
+  function toggleOpt(key, btn) {
+    opts[key] = !opts[key];
+    btn.classList.toggle('active', opts[key]);
   }
 
-  function triggerNote(index, yPos) {
-    if (!audioCtx) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+  // Standard 21-Landmark Hand Bone Connections
+  const HAND_CONNECTIONS = [
+    [0,1],[1,2],[2,3],[3,4],       // Thumb
+    [0,5],[5,6],[6,7],[7,8],       // Index
+    [5,9],[9,10],[10,11],[11,12],  // Middle
+    [9,13],[13,14],[14,15],[15,16],// Ring
+    [13,17],[0,17],[17,18],[18,19],[19,20] // Pinky & Palm
+  ];
 
-    const s = STRINGS[index];
-    s.glow = 1.0;
+  // Key bridge landmarks for Cross-Hand Energy Connections (Fingertips + Wrist + Palm)
+  const CROSS_BRIDGE_IDS = [0, 4, 8, 12, 16, 20];
 
-    // Higher hand position plays one octave brighter!
-    const octaveMult = yPos < H * 0.42 ? 2 : 1;
-    const finalFreq = s.freq * octaveMult;
+  let trackedHands = [];
+  let sparks = [];
 
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+  function onHandResults(res) {
+    const rawHands = res.multiHandLandmarks || [];
+    trackedHands = rawHands.map(lm =>
+      lm.map(pt => ({
+        x: (1 - pt.x) * W,
+        y: pt.y * H
+      }))
+    );
 
-    osc.type = waveType;
-    osc.frequency.setValueAtTime(finalFreq, audioCtx.currentTime);
+    // If MIRROR BOTH is enabled and only 1 hand is visible, synthesize a mirrored twin hand
+    if (opts.mirrorBoth && trackedHands.length === 1) {
+      const mirrored = trackedHands[0].map(pt => ({
+        x: W - pt.x,
+        y: pt.y
+      }));
+      trackedHands.push(mirrored);
+    }
 
-    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.32, audioCtx.currentTime + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 1.15);
+    const hCount = trackedHands.length;
+    hudHands.innerText = hCount;
+    hudLandmarks.innerText = hCount * 21;
+    hudStatus.innerText = hCount > 0 ? 'TRACKING' : 'SEARCHING';
+    hudStatus.style.color = hCount > 0 ? '#10B981' : '#94A3B8';
 
-    osc.connect(gain);
-    gain.connect(filterNode);
-
-    osc.start();
-    osc.stop(audioCtx.currentTime + 1.2);
-
-    notePill.innerText = `NOTE: ${s.label}${octaveMult === 2 ? ' HIGH' : ''}`;
-    freqPill.innerText = `${Math.round(finalFreq)} Hz`;
-  }
-
-  function onHandResults(results) {
-    const landmarksList = results.multiHandLandmarks || [];
-    handPoints = [];
-
-    landmarksList.forEach((lm, hIdx) => {
-      // Check index & middle finger tips
-      const tips = [8, 12];
-      tips.forEach(tipId => {
-        const x = (1 - lm[tipId].x) * W;
-        const y = lm[tipId].y * H;
-        const key = `${hIdx}_${tipId}`;
-        handPoints.push({ x, y });
-
-        // Check crossing across any of the 8 vertical laser beams
-        const margin = W * 0.12;
-        const usableW = W - margin * 2;
-        const step = usableW / (STRINGS.length - 1);
-
-        if (prevFingerX[key] !== undefined) {
-          STRINGS.forEach((str, sIdx) => {
-            const beamX = margin + sIdx * step;
-            const prevX = prevFingerX[key];
-            if ((prevX < beamX && x >= beamX) || (prevX > beamX && x <= beamX)) {
-              triggerNote(sIdx, y);
-              ripples.push({ x: beamX, y, r: 8, color: str.color, alpha: 1 });
-            }
-          });
-        }
-        prevFingerX[key] = x;
+    // Emit particles from fingertips
+    if (opts.particles && hCount > 0) {
+      const theme = THEMES[activeThemeIdx];
+      const pColor = theme.rainbow ? `hsl(${huePhase % 360}, 100%, 60%)` : theme.secondary;
+      trackedHands.forEach(hand => {
+        [4, 8, 12, 16, 20].forEach(tipIdx => {
+          if (sparks.length < 75 && Math.random() < 0.45) {
+            sparks.push({
+              x: hand[tipIdx].x,
+              y: hand[tipIdx].y,
+              vx: (Math.random() - 0.5) * 2.4,
+              vy: -0.8 - Math.random() * 2.0,
+              life: 1.0,
+              color: pColor
+            });
+          }
+        });
       });
-
-      // If 2nd hand present, modulate lowpass filter brightness by height
-      if (hIdx === 1 && filterNode) {
-        const normY = 1 - Math.min(1, Math.max(0, lm[9].y));
-        filterNode.frequency.setTargetAtTime(400 + normY * 3600, audioCtx.currentTime, 0.05);
-      }
-    });
-
-    if (landmarksList.length === 0) {
-      prevFingerX = {};
     }
   }
 
   function renderFrame() {
-    ctx.fillStyle = '#040711';
-    ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);
+    huePhase += hueSpeed * 0.5;
 
-    // Subtle mirrored camera background
-    if (video.readyState >= 2) {
+    const theme = THEMES[activeThemeIdx];
+    const mainColor = theme.rainbow ? `hsl(${huePhase % 360}, 100%, 55%)` : theme.primary;
+    const subColor  = theme.rainbow ? `hsl(${(huePhase + 120) % 360}, 100%, 60%)` : theme.secondary;
+    const dotColor  = theme.rainbow ? '#FFFFFF' : theme.dot;
+
+    ctx.save();
+    ctx.shadowBlur = glowIntensity;
+    ctx.shadowColor = mainColor;
+
+    // 1. Cross-Connect Energy Bridge between Hand 1 and Hand 2
+    if (opts.crossConnect && trackedHands.length >= 2) {
+      const h1 = trackedHands[0];
+      const h2 = trackedHands[1];
+
       ctx.save();
-      ctx.translate(W, 0);
-      ctx.scale(-1, 1);
-      ctx.globalAlpha = 0.34;
-      ctx.drawImage(video, 0, 0, W, H);
+      ctx.strokeStyle = subColor;
+      ctx.lineWidth = Math.max(1.5, lineThickness * 0.45);
+      ctx.setLineDash([5, 6]);
+      ctx.lineDashOffset = -huePhase * 0.8;
+
+      CROSS_BRIDGE_IDS.forEach(id => {
+        ctx.beginPath();
+        ctx.moveTo(h1[id].x, h1[id].y);
+        ctx.lineTo(h2[id].x, h2[id].y);
+        ctx.stroke();
+      });
       ctx.restore();
     }
 
-    // Live Audio Spectrum Waveform at bottom
-    if (analyser) {
-      const bufferLen = analyser.frequencyBinCount;
-      const dataArr = new Uint8Array(bufferLen);
-      analyser.getByteFrequencyData(dataArr);
+    // 2. Render Skeleton, Joint Dots & Landmark IDs for each hand
+    trackedHands.forEach(hand => {
+      if (opts.skeleton) {
+        ctx.strokeStyle = mainColor;
+        ctx.lineWidth = lineThickness;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
 
-      const barW = W / bufferLen;
-      for (let i = 0; i < bufferLen; i++) {
-        const val = dataArr[i] / 255;
-        const barH = val * (H * 0.24);
-        ctx.fillStyle = `rgba(56, 189, 248, ${0.15 + val * 0.45})`;
-        ctx.fillRect(i * barW, H - barH, barW - 2, barH);
+        ctx.beginPath();
+        HAND_CONNECTIONS.forEach(([a, b]) => {
+          ctx.moveTo(hand[a].x, hand[a].y);
+          ctx.lineTo(hand[b].x, hand[b].y);
+        });
+        ctx.stroke();
       }
+
+      if (opts.dots) {
+        hand.forEach((pt, idx) => {
+          const isTip = [4, 8, 12, 16, 20].includes(idx);
+          const r = isTip ? pointSize * 0.65 : pointSize * 0.45;
+          ctx.fillStyle = isTip ? '#FFFFFF' : dotColor;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, Math.max(2, r), 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      if (opts.landmarkIds) {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 10px monospace';
+        hand.forEach((pt, idx) => {
+          ctx.fillText(idx, pt.x + 6, pt.y - 4);
+        });
+        ctx.shadowBlur = glowIntensity;
+      }
+    });
+
+    // 3. Render Floating Particles
+    if (opts.particles) {
+      sparks = sparks.filter(s => s.life > 0.06);
+      sparks.forEach(s => {
+        ctx.globalAlpha = s.life;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        s.x += s.vx;
+        s.y += s.vy;
+        s.life *= 0.92;
+      });
+      ctx.globalAlpha = 1.0;
     }
 
-    // Draw 8 Vertical Neon Laser Harp Strings
-    const margin = W * 0.12;
-    const usableW = W - margin * 2;
-    const step = usableW / (STRINGS.length - 1);
-
-    STRINGS.forEach((str, idx) => {
-      const x = margin + idx * step;
-      const vibrate = str.glow > 0.05 ? Math.sin(performance.now() * 0.08) * (str.glow * 12) : 0;
-
-      // Outer laser glow
-      ctx.strokeStyle = str.color;
-      ctx.globalAlpha = 0.25 + str.glow * 0.65;
-      ctx.lineWidth = 3 + str.glow * 8;
-      ctx.beginPath();
-      ctx.moveTo(x, 78);
-      ctx.quadraticCurveTo(x + vibrate, H / 2, x, H - 78);
-      ctx.stroke();
-
-      // Core white beam
-      ctx.globalAlpha = 0.9;
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 1.6 + str.glow * 2;
-      ctx.beginPath();
-      ctx.moveTo(x, 78);
-      ctx.quadraticCurveTo(x + vibrate, H / 2, x, H - 78);
-      ctx.stroke();
-
-      // Note Label
-      ctx.globalAlpha = 0.85;
-      ctx.fillStyle = str.color;
-      ctx.font = 'bold 10px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(str.label, x, 96);
-
-      str.glow *= 0.92;
-    });
-
-    ctx.globalAlpha = 1.0;
-
-    // Draw Pluck Ripples
-    ripples = ripples.filter(rp => rp.alpha > 0.05);
-    ripples.forEach(rp => {
-      ctx.strokeStyle = rp.color;
-      ctx.globalAlpha = rp.alpha;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-      ctx.stroke();
-      rp.r += 3.5;
-      rp.alpha *= 0.9;
-    });
-    ctx.globalAlpha = 1.0;
-
-    // Draw Finger Cursors
-    handPoints.forEach(pt => {
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = '#38BDF8';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 15, 0, Math.PI * 2);
-      ctx.stroke();
-    });
-
+    ctx.restore();
     requestAnimationFrame(renderFrame);
   }
 
-  async function initLaserHarp() {
-    const btn = document.getElementById('startBtn');
-    btn.innerText = 'INITIALIZING SYNTH & OPTICS...';
+  async function startTracker() {
+    const btn = document.getElementById('btnStart');
+    btn.innerText = 'INITIALIZING OPTICS...';
     btn.disabled = true;
 
     try {
-      setupAudio();
-
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 270 } },
+        video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } },
         audio: false
       });
-
       video.srcObject = stream;
       await video.play();
 
-      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('startOverlay').style.display = 'none';
+      resizeCanvas();
       requestAnimationFrame(renderFrame);
 
       const hands = new Hands({
-        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/${file}`
+        locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/${f}`
       });
 
       hands.setOptions({
         maxNumHands: 2,
         modelComplexity: 0,
-        minDetectionConfidence: 0.6,
-        minTrackingConfidence: 0.55
+        minDetectionConfidence: 0.45,
+        minTrackingConfidence: 0.45
       });
 
       hands.onResults(onHandResults);
 
       let busy = false;
-      async function loop() {
+      async function pump() {
         if (!busy && video.readyState >= 2) {
           busy = true;
           try { await hands.send({ image: video }); } catch (e) {}
           busy = false;
         }
-        setTimeout(loop, 16);
+        setTimeout(pump, 26);
       }
-      loop();
-    } catch (err) {
-      alert('Camera & Audio permissions are required over HTTPS.');
+      pump();
+    } catch (e) {
+      alert('Camera permission required over HTTPS.');
       btn.innerText = 'RETRY';
       btn.disabled = false;
     }
