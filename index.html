@@ -8,10 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Dual-Engine Vision AI (Object Localization + 1000-Class Product Recognition + Label OCR) -->
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js"></script>
 
   <style>
@@ -27,11 +25,7 @@
       --muted: #94A3B8;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       width: 100vw;
@@ -61,9 +55,7 @@
       z-index: 1;
     }
 
-    #videoEl.mirrored {
-      transform: scaleX(-1);
-    }
+    #videoEl.mirrored { transform: scaleX(-1); }
 
     #hudCanvas {
       position: absolute;
@@ -74,7 +66,6 @@
       pointer-events: none;
     }
 
-    /* Splash Screen */
     #bootOverlay {
       position: fixed;
       inset: 0;
@@ -113,7 +104,20 @@
       font-size: 12px;
       color: var(--muted);
       line-height: 1.65;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
+    }
+
+    #errorBanner {
+      display: none;
+      max-width: 540px;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #FDA4AF;
+      font-size: 11px;
+      line-height: 1.5;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
     }
 
     #startBtn {
@@ -130,7 +134,6 @@
       box-shadow: 0 10px 30px rgba(56, 189, 248, 0.3);
     }
 
-    /* Top Bar */
     .top-hud {
       position: absolute;
       top: 12px;
@@ -148,11 +151,7 @@
       border-radius: 12px;
     }
 
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
 
     .live-dot {
       width: 9px;
@@ -162,23 +161,10 @@
       box-shadow: 0 0 10px var(--emerald);
     }
 
-    .brand-name {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-    }
+    .brand-name { font-size: 12px; font-weight: 800; letter-spacing: 1.2px; }
+    .brand-sub { font-size: 9px; color: var(--muted); margin-top: 2px; }
 
-    .brand-sub {
-      font-size: 9px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .top-badges {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .top-badges { display: flex; align-items: center; gap: 6px; }
 
     .badge-pill {
       font-size: 10px;
@@ -195,7 +181,6 @@
       background: rgba(16, 185, 129, 0.12);
     }
 
-    /* Right Product Intelligence Card */
     .product-dock {
       position: absolute;
       top: 70px;
@@ -271,18 +256,8 @@
       font-weight: 800;
     }
 
-    /* Top Matches List */
-    .matches-box {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .match-item {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
+    .matches-box { display: flex; flex-direction: column; gap: 6px; }
+    .match-item { display: flex; flex-direction: column; gap: 3px; }
 
     .match-top {
       display: flex;
@@ -308,7 +283,6 @@
       transition: width 0.15s ease;
     }
 
-    /* Brand / Packaging Text Box */
     .label-box {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
@@ -334,7 +308,6 @@
       word-break: break-word;
     }
 
-    /* Bottom Action Bar */
     .bottom-hud {
       position: absolute;
       bottom: 12px;
@@ -352,17 +325,8 @@
       border-radius: 12px;
     }
 
-    .status-line {
-      font-size: 10px;
-      font-weight: 700;
-      color: #E2E8F0;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .status-line { font-size: 10px; font-weight: 700; color: #E2E8F0; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .hud-btn {
       padding: 7px 11px;
@@ -398,34 +362,31 @@
         padding: 10px;
         gap: 8px;
       }
-      .product-title {
-        font-size: 17px;
-      }
+      .product-title { font-size: 17px; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Boot Screen -->
     <div id="bootOverlay">
-      <div class="boot-chip">DUAL-NEURAL OBJECT &amp; PRODUCT RECOGNITION</div>
+      <div class="boot-chip">REAL-TIME OBJECT &amp; PRODUCT RECOGNITION</div>
       <h1 class="boot-title">OMNIVISION <span style="color:#38BDF8;">AI SCANNER</span></h1>
       <p class="boot-sub">
-        Point the camera at any object, gadget, bottle, book, accessory, or packaged product to identify what it is, read its brand label, and hear live audio feedback.
+        Point the camera at any object, gadget, bottle, book, accessory, or packaged product to identify what it is and read its brand label.
       </p>
+      <div id="errorBanner"></div>
       <button id="startBtn">START OBJECT &amp; PRODUCT SCANNER</button>
     </div>
 
     <video id="videoEl" playsinline muted></video>
     <canvas id="hudCanvas"></canvas>
 
-    <!-- Top Header -->
     <header class="top-hud">
       <div class="brand-wrap">
         <div class="live-dot"></div>
         <div>
           <div class="brand-name">OMNIVISION AI // <span style="color:#38BDF8;">UNIVERSAL PRODUCT SCANNER</span></div>
-          <div class="brand-sub">1000-CLASS VISION ENGINE + LABEL &amp; BARCODE READER</div>
+          <div class="brand-sub">FAST VISION ENGINE + LABEL &amp; BARCODE READER</div>
         </div>
       </div>
 
@@ -435,7 +396,6 @@
       </div>
     </header>
 
-    <!-- Right Product Details Card -->
     <aside class="product-dock">
       <div class="dock-header">
         <span>IDENTIFIED PRODUCT / OBJECT</span>
@@ -480,7 +440,6 @@
       </div>
     </aside>
 
-    <!-- Bottom Action Bar -->
     <footer class="bottom-hud">
       <div id="bottomStatus" class="status-line">RETICLE ACTIVE // AIM AT ANY OBJECT OR PRODUCT</div>
 
@@ -493,41 +452,35 @@
   </div>
 
   <script>
+    // Auto-upgrade HTTP to HTTPS if opened on insecure URL
+    if (location.protocol === 'http:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      location.replace('https:' + window.location.href.substring(window.location.protocol.length));
+    }
+
     const PRODUCT_KNOWLEDGE = [
-      { keys: ['bottle', 'water bottle', 'pop bottle', 'pill bottle', 'flask', 'jug'], cat: 'HYDRATION & CONTAINER', desc: 'Liquid storage container / bottle used for carrying water, beverages, or packaged liquids.' },
-      { keys: ['cellular telephone', 'cell phone', 'smartphone', 'ipod', 'hand-held computer'], cat: 'MOBILE ELECTRONICS', desc: 'Portable touchscreen smartphone / mobile computing device for communication, apps, and media.' },
-      { keys: ['laptop', 'notebook', 'desktop computer', 'monitor', 'screen'], cat: 'COMPUTING HARDWARE', desc: 'Personal computer / display workstation used for software development, browsing, and productivity.' },
-      { keys: ['mouse', 'computer keyboard', 'joystick', 'remote control'], cat: 'COMPUTER PERIPHERALS', desc: 'Input control peripheral device used to interact with computers, smart TVs, or gaming systems.' },
-      { keys: ['watch', 'digital watch', 'analog clock', 'wall clock', 'stopwatch'], cat: 'TIMEPIECE & WEARABLE', desc: 'Precision timekeeping instrument / wristwatch worn on the wrist or mounted for time tracking.' },
-      { keys: ['sunglasses', 'sunglass', 'eyeglasses', 'spectacles', 'loupe'], cat: 'OPTICAL EYEWEAR', desc: 'Optical eyewear / spectacles designed for vision correction or eye protection against glare.' },
-      { keys: ['ballpoint', 'pen', 'fountain pen', 'pencil', 'quill', 'rubber eraser', 'ruler'], cat: 'STATIONERY & WRITING', desc: 'Writing and drafting stationery instrument used for notes, sketching, and academic work.' },
-      { keys: ['book', 'book jacket', 'comic book', 'binder', 'packet', 'envelope', 'menu'], cat: 'PRINT & PUBLICATIONS', desc: 'Printed book, notebook, or packaged document containing written information or branding.' },
-      { keys: ['headphone', 'earphone', 'headset', 'microphone', 'loudspeaker', 'speaker'], cat: 'AUDIO EQUIPMENT', desc: 'Personal or room audio hardware engineered for sound playback, music, and voice communication.' },
-      { keys: ['backpack', 'bag', 'handbag', 'purse', 'wallet', 'briefcase', 'suitcase'], cat: 'CARRY GEAR & LUGGAGE', desc: 'Portable carry bag or utility case designed for organizing and transporting daily essentials.' },
-      { keys: ['cup', 'coffee mug', 'mug', 'goblet', 'bowl', 'plate', 'teapot'], cat: 'DRINKWARE & DINING', desc: 'Tableware vessel / mug used for serving hot or cold beverages and food items.' },
-      { keys: ['shoe', 'running shoe', 'sandal', 'boot', 'sneaker', 'loafer'], cat: 'FOOTWEAR & APPAREL', desc: 'Protective footwear designed for comfort, walking, sports, or daily wear.' },
-      { keys: ['chair', 'desk', 'table', 'sofa', 'couch', 'lamp'], cat: 'FURNITURE & LIGHTING', desc: 'Indoor furniture or workspace fixture built for seating, study, or illumination.' },
-      { keys: ['banana', 'apple', 'orange', 'lemon', 'pizza', 'burger', 'sandwich', 'cake', 'chocolate'], cat: 'FOOD & NUTRITION', desc: 'Edible food item or fresh produce providing dietary nutrition and energy.' },
-      { keys: ['person', 'face', 'suit', 'tie', 'jersey', 'shirt'], cat: 'HUMAN / APPAREL', desc: 'Person or wearable clothing garment detected inside the active camera frame.' }
+      { keys: ['bottle', 'cup', 'wine glass', 'bowl'], cat: 'HYDRATION & DRINKWARE', desc: 'Container / bottle / cup used for holding water, tea, coffee, or beverages.' },
+      { keys: ['cell phone'], cat: 'MOBILE ELECTRONICS', desc: 'Portable touchscreen smartphone device used for communication, apps, and media.' },
+      { keys: ['laptop', 'tv', 'keyboard', 'mouse', 'remote'], cat: 'COMPUTING & ELECTRONICS', desc: 'Electronic computing hardware or input peripheral device.' },
+      { keys: ['book', 'clock', 'scissors'], cat: 'STUDY & OFFICE UTILITY', desc: 'Printed book, timepiece, or stationery utility item.' },
+      { keys: ['backpack', 'handbag', 'suitcase', 'umbrella'], cat: 'CARRY GEAR & ACCESSORIES', desc: 'Portable carry bag, luggage, or daily travel accessory.' },
+      { keys: ['chair', 'couch', 'bed', 'dining table'], cat: 'FURNITURE & INTERIORS', desc: 'Indoor furniture fixture designed for seating, work, or rest.' },
+      { keys: ['banana', 'apple', 'sandwich', 'orange', 'broccoli', 'carrot', 'pizza', 'donut', 'cake'], cat: 'FOOD & NUTRITION', desc: 'Edible food item or fresh produce providing dietary energy.' },
+      { keys: ['person'], cat: 'HUMAN SUBJECT', desc: 'Person detected in front of the camera. Hold a product in front of the lens to scan it.' }
     ];
 
     function enrichProductInfo(rawLabel) {
-      const clean = rawLabel.split(',')[0].trim();
+      const clean = rawLabel.trim();
       const lower = clean.toLowerCase();
       for (let i = 0; i < PRODUCT_KNOWLEDGE.length; i++) {
         const entry = PRODUCT_KNOWLEDGE[i];
         if (entry.keys.some((k) => lower.includes(k))) {
-          return {
-            title: clean,
-            category: entry.cat,
-            description: entry.desc,
-          };
+          return { title: clean, category: entry.cat, description: entry.desc };
         }
       }
       return {
         title: clean,
-        category: 'IDENTIFIED OBJECT / ITEM',
-        description: `Recognized physical item classified as "${clean}". Tap "SCAN BRAND / LABEL" if it has printed text.`,
+        category: 'IDENTIFIED OBJECT',
+        description: `Recognized physical item classified as "${clean}". Tap "SCAN BRAND / LABEL" to read printed text.`
       };
     }
 
@@ -539,12 +492,7 @@
       lastSpokenTitle: '',
       lastSpokenTime: 0,
       cocoModel: null,
-      mobileNetModel: null,
       detections: [],
-      topPredictions: [],
-      stableTitle: '',
-      candidateTitle: '',
-      candidateCount: 0,
       isOcrBusy: false,
     };
 
@@ -552,9 +500,9 @@
     const hudCanvas = document.getElementById('hudCanvas');
     const hudCtx = hudCanvas.getContext('2d', { desynchronized: true });
     const bootOverlay = document.getElementById('bootOverlay');
+    const errorBanner = document.getElementById('errorBanner');
     const startBtn = document.getElementById('startBtn');
     const fpsBadge = document.getElementById('fpsBadge');
-    const scanBadge = document.getElementById('scanBadge');
     const audioState = document.getElementById('audioState');
 
     const productCat = document.getElementById('productCat');
@@ -565,7 +513,11 @@
     const ocrStatus = document.getElementById('ocrStatus');
     const labelResult = document.getElementById('labelResult');
 
-    // Voice Setup
+    function showError(msg) {
+      errorBanner.style.display = 'block';
+      errorBanner.textContent = msg;
+    }
+
     function loadVoice() {
       if (!('speechSynthesis' in window)) return;
       const voices = window.speechSynthesis.getVoices();
@@ -584,16 +536,14 @@
       if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
       if (!interrupt && window.speechSynthesis.speaking) return;
       if (interrupt) window.speechSynthesis.cancel();
-
       const u = new SpeechSynthesisUtterance(text);
       if (state.selectedVoice) u.voice = state.selectedVoice;
       u.rate = 0.92;
-      u.pitch = 1.0;
       window.speechSynthesis.speak(u);
     }
 
     document.getElementById('speakNowBtn').addEventListener('click', () => {
-      speak(`This product is ${productName.textContent}. ${productDesc.textContent}`, true);
+      speak(`This item is ${productName.textContent}. ${productDesc.textContent}`, true);
     });
 
     document.getElementById('voiceBtn').addEventListener('click', (e) => {
@@ -606,23 +556,18 @@
 
     let stream = null;
     async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('HTTPS_REQUIRED: Browser ne camera block kiya hai kyunki site HTTP (Not Secure) par hai. URL mein https:// lagayein.');
+      }
       if (stream) stream.getTracks().forEach((t) => t.stop());
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: state.facingMode,
-            width: { ideal: 640 },
-            height: { ideal: 480 },
-          },
+          video: { facingMode: { ideal: state.facingMode }, width: { ideal: 640 }, height: { ideal: 480 } },
           audio: false,
         });
       } catch (e) {
-        // Fallback to default camera (e.g., laptop webcam)
         state.facingMode = 'user';
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 640 }, height: { ideal: 480 } },
-          audio: false,
-        });
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       }
       videoEl.srcObject = stream;
       videoEl.classList.toggle('mirrored', state.facingMode === 'user');
@@ -641,7 +586,6 @@
     resizeHud();
     window.addEventListener('resize', resizeHud);
 
-    // Deep Scan Brand / Label / Barcode Reader
     async function runBrandAndLabelScan() {
       if (state.isOcrBusy || videoEl.readyState < 2) return;
       state.isOcrBusy = true;
@@ -653,10 +597,8 @@
         const snap = document.createElement('canvas');
         snap.width = videoEl.videoWidth || 640;
         snap.height = videoEl.videoHeight || 480;
-        const sCtx = snap.getContext('2d');
-        sCtx.drawImage(videoEl, 0, 0, snap.width, snap.height);
+        snap.getContext('2d').drawImage(videoEl, 0, 0, snap.width, snap.height);
 
-        // 1. Check Barcode if browser supports BarcodeDetector
         let barcodeText = '';
         if ('BarcodeDetector' in window) {
           try {
@@ -668,7 +610,6 @@
           } catch (e) {}
         }
 
-        // 2. Run OCR on center product region
         const ocrRes = await Tesseract.recognize(snap, 'eng');
         const rawText = (ocrRes.data.text || '')
           .replace(/[^a-zA-Z0-9\s\-&.,%/]/g, ' ')
@@ -676,18 +617,17 @@
           .trim();
 
         if (barcodeText || rawText.length > 2) {
-          const finalLabel = (barcodeText + (rawText ? `TEXT / BRAND: "${rawText.slice(0, 140)}"` : '')).trim();
-          labelResult.textContent = finalLabel;
+          labelResult.textContent = (barcodeText + (rawText ? `TEXT / BRAND: "${rawText.slice(0, 140)}"` : '')).trim();
           ocrStatus.textContent = 'LABEL LOCKED';
           ocrStatus.style.color = '#10B981';
-          speak(`Product identified as ${productName.textContent}. Label reads: ${rawText.slice(0, 60)}`, true);
+          speak(`Label reads: ${rawText.slice(0, 60)}`, true);
         } else {
-          labelResult.textContent = 'No clear printed text detected. Hold packaging closer to camera and tap again.';
+          labelResult.textContent = 'No clear printed text detected. Hold packaging closer and tap again.';
           ocrStatus.textContent = 'NO TEXT';
           ocrStatus.style.color = '#E2B857';
         }
       } catch (err) {
-        labelResult.textContent = 'Label scan complete. Try better lighting on the product text.';
+        labelResult.textContent = 'Label scan complete. Ensure bright light on packaging.';
         ocrStatus.textContent = 'READY';
       }
       state.isOcrBusy = false;
@@ -695,7 +635,6 @@
 
     document.getElementById('deepScanBtn').addEventListener('click', runBrandAndLabelScan);
 
-    // Draw Live Bounding Boxes & Center Scanner Reticle
     function renderHud() {
       const W = hudCanvas.width;
       const H = hudCanvas.height;
@@ -707,13 +646,10 @@
       const offsetX = (W - vw * scale) / 2;
       const offsetY = (H - vh * scale) / 2;
 
-      // Draw Object Bounding Boxes from COCO-SSD
       state.detections.forEach((det) => {
-        if (det.score < 0.45) return;
+        if (det.score < 0.42) return;
         let [bx, by, bw, bh] = det.bbox;
-        if (state.facingMode === 'user') {
-          bx = vw - bx - bw;
-        }
+        if (state.facingMode === 'user') bx = vw - bx - bw;
         const x = offsetX + bx * scale;
         const y = offsetY + by * scale;
         const w = bw * scale;
@@ -724,22 +660,19 @@
         hudCtx.strokeRect(x, y, w, h);
 
         const tag = `${det.class.toUpperCase()} ${Math.round(det.score * 100)}%`;
-        hudCtx.fillStyle = 'rgba(16, 185, 129, 0.9)';
+        hudCtx.fillStyle = 'rgba(16, 185, 129, 0.92)';
         hudCtx.fillRect(x, Math.max(0, y - 22), hudCtx.measureText(tag).width + 14, 22);
         hudCtx.fillStyle = '#06080D';
         hudCtx.font = 'bold 11px JetBrains Mono, monospace';
         hudCtx.fillText(tag, x + 7, Math.max(15, y - 7));
       });
 
-      // Center Product Focus Reticle
       const cx = W * 0.42;
       const cy = H * 0.5;
       const boxW = Math.min(W * 0.44, 260);
       const boxH = Math.min(H * 0.44, 260);
-      const x1 = cx - boxW / 2;
-      const y1 = cy - boxH / 2;
-      const x2 = cx + boxW / 2;
-      const y2 = cy + boxH / 2;
+      const x1 = cx - boxW / 2, y1 = cy - boxH / 2;
+      const x2 = cx + boxW / 2, y2 = cy + boxH / 2;
       const len = 24;
 
       hudCtx.strokeStyle = '#38BDF8';
@@ -753,107 +686,78 @@
     }
 
     startBtn.addEventListener('click', async () => {
-      startBtn.textContent = 'LOADING DUAL-AI VISION MODELS...';
+      errorBanner.style.display = 'none';
       try {
+        startBtn.textContent = '1/2 OPENING CAMERA...';
         await startCamera();
-        const [coco, mnet] = await Promise.all([
-          cocoSsd.load(),
-          mobilenet.load({ version: 2, alpha: 1.0 }),
-        ]);
-        state.cocoModel = coco;
-        state.mobileNetModel = mnet;
+
+        startBtn.textContent = '2/2 LOADING FAST AI MODEL...';
+        if (typeof cocoSsd === 'undefined') {
+          throw new Error('AI Library CDN se load nahi hui. Internet connection check karke page refresh karein.');
+        }
+        state.cocoModel = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
 
         bootOverlay.style.display = 'none';
         state.running = true;
-        speak('Universal object and product scanner activated.', true);
+        speak('Universal object scanner activated.', true);
         startLoops();
       } catch (err) {
-        alert('Camera ya AI model load nahi ho paya. Internet aur camera permission check karein.');
+        showError(`Error: ${err.message || err}`);
         startBtn.textContent = 'RETRY LAUNCH';
       }
     });
 
     function startLoops() {
-      // Crop center region for accurate product recognition
-      const cropCanvas = document.createElement('canvas');
-      cropCanvas.width = 224;
-      cropCanvas.height = 224;
-      const cropCtx = cropCanvas.getContext('2d');
-
       async function visionLoop() {
         if (!state.running) return;
-        if (videoEl.readyState >= 2) {
+        if (videoEl.readyState >= 2 && state.cocoModel) {
           try {
-            const vw = videoEl.videoWidth || 640;
-            const vh = videoEl.videoHeight || 480;
-            const size = Math.min(vw, vh) * 0.72;
-            const sx = (vw - size) / 2;
-            const sy = (vh - size) / 2;
-            cropCtx.drawImage(videoEl, sx, sy, size, size, 0, 0, 224, 224);
-
-            const [dets, preds] = await Promise.all([
-              state.cocoModel.detect(videoEl),
-              state.mobileNetModel.classify(cropCanvas, 3),
-            ]);
-
+            const dets = await state.cocoModel.detect(videoEl);
             state.detections = dets || [];
-            state.topPredictions = preds || [];
 
-            if (preds && preds.length > 0) {
-              // Update Top-3 Prediction Bars
-              preds.forEach((p, idx) => {
-                const nameEl = document.getElementById(`m${idx + 1}Name`);
-                const pctEl = document.getElementById(`m${idx + 1}Pct`);
-                const barEl = document.getElementById(`m${idx + 1}Bar`);
-                const cleanName = p.className.split(',')[0];
-                const pct = Math.min(99, Math.round(p.probability * 100));
-                if (nameEl) nameEl.textContent = `${idx + 1}. ${cleanName}`;
-                if (pctEl) pctEl.textContent = `${pct}%`;
-                if (barEl) barEl.style.width = `${pct}%`;
-              });
-
-              // Prefer high-confidence COCO box label if available, else MobileNet specific product
-              const strongCoco = dets.find((d) => d.score > 0.62 && d.class !== 'person');
-              const primaryRaw = strongCoco ? strongCoco.class : preds[0].className;
-              const primaryPct = strongCoco
-                ? Math.round(strongCoco.score * 100)
-                : Math.round(preds[0].probability * 100);
-
-              const info = enrichProductInfo(primaryRaw);
-
-              if (info.title === state.candidateTitle) {
-                state.candidateCount++;
+            // Sort by confidence
+            const sorted = [...state.detections].sort((a, b) => b.score - a.score);
+            for (let i = 0; i < 3; i++) {
+              const nameEl = document.getElementById(`m${i + 1}Name`);
+              const pctEl = document.getElementById(`m${i + 1}Pct`);
+              const barEl = document.getElementById(`m${i + 1}Bar`);
+              if (sorted[i]) {
+                const pct = Math.min(99, Math.round(sorted[i].score * 100));
+                nameEl.textContent = `${i + 1}. ${sorted[i].class}`;
+                pctEl.textContent = `${pct}%`;
+                barEl.style.width = `${pct}%`;
               } else {
-                state.candidateTitle = info.title;
-                state.candidateCount = 1;
+                nameEl.textContent = `${i + 1}. --`;
+                pctEl.textContent = `0%`;
+                barEl.style.width = `0%`;
               }
+            }
 
-              if (state.candidateCount >= 2) {
-                productCat.textContent = info.category;
-                productName.textContent = info.title;
-                productDesc.textContent = info.description;
-                productConf.textContent = `CONFIDENCE: ${primaryPct}%`;
-                bottomStatus.textContent = `DETECTED: ${info.title.toUpperCase()} (${info.category})`;
+            if (sorted.length > 0) {
+              // Prioritize non-person product if person is in background
+              const target = sorted.find((d) => d.class !== 'person' && d.score > 0.45) || sorted[0];
+              const pct = Math.round(target.score * 100);
+              const info = enrichProductInfo(target.class);
 
-                const now = performance.now();
-                if (
-                  state.stableTitle !== info.title &&
-                  primaryPct >= 42 &&
-                  now - state.lastSpokenTime > 4200
-                ) {
-                  state.stableTitle = info.title;
-                  state.lastSpokenTime = now;
-                  speak(`This is ${info.title}.`, false);
-                }
+              productCat.textContent = info.category;
+              productName.textContent = info.title;
+              productDesc.textContent = info.description;
+              productConf.textContent = `CONFIDENCE: ${pct}%`;
+              bottomStatus.textContent = `DETECTED: ${info.title.toUpperCase()} (${pct}%)`;
+
+              const now = performance.now();
+              if (state.lastSpokenTitle !== info.title && pct >= 52 && now - state.lastSpokenTime > 4000) {
+                state.lastSpokenTitle = info.title;
+                state.lastSpokenTime = now;
+                speak(`Detected ${info.title}.`, false);
               }
             }
           } catch (e) {}
         }
-        setTimeout(visionLoop, 180);
+        setTimeout(visionLoop, 140);
       }
       visionLoop();
 
-      // 60 FPS Render Loop
       let frames = 0;
       let lastTick = performance.now();
       function renderLoop(now) {
