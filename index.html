@@ -2,777 +2,1589 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>OMNIVISION AI // UNIVERSAL OBJECT & PRODUCT SCANNER</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Work 360 — AI Tools, Digital Store &amp; Free Insurance Knowledge</title>
+  <meta name="description" content="Smart Work 360: Practical AI tools training, affordable digital courses (₹0–₹299), and free cyber &amp; fire insurance awareness on YouTube." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #06080D;
-      --panel: rgba(11, 15, 25, 0.90);
-      --border: rgba(255, 255, 255, 0.12);
-      --cyan: #38BDF8;
-      --emerald: #10B981;
-      --gold: #E2B857;
-      --rose: #F43F5E;
-      --text: #F8FAFC;
-      --muted: #94A3B8;
+      --bg-base: #f5f8fd;
+      --navy: #0f2147;
+      --navy-2: #1b3a7a;
+      --navy-soft: #e9effb;
+      --gold: #d99b26;
+      --gold-light: #fef3c7;
+      --orange: #f97316;
+      --whatsapp: #16a34a;
+      --whatsapp-dark: #15803d;
+      --yt: #dc2626;
+      --text: #0f172a;
+      --muted: #475569;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-bg-strong: rgba(255, 255, 255, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --glass-stroke: rgba(15, 33, 71, 0.09);
+      --shadow-sm: 0 8px 24px rgba(15, 33, 71, 0.06);
+      --shadow-md: 0 18px 42px rgba(15, 33, 71, 0.10);
+      --shadow-lg: 0 26px 64px rgba(15, 33, 71, 0.14);
+      --radius-sm: 14px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --nav-h: 74px;
+      --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
-      width: 100vw;
-      height: 100dvh;
-      background: var(--bg);
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      overflow: hidden;
-      user-select: none;
-      -webkit-user-select: none;
+      background: var(--bg-base);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .app-shell {
-      position: relative;
-      width: 100vw;
-      height: 100dvh;
-      overflow: hidden;
-      background: #06080D;
-    }
-
-    #videoEl {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 1;
-    }
-
-    #videoEl.mirrored { transform: scaleX(-1); }
-
-    #hudCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    #bootOverlay {
+    /* Ambient Mesh Glass Background */
+    .ambient-bg {
       position: fixed;
       inset: 0;
-      z-index: 50;
-      background: radial-gradient(circle at center, #0F172A 0%, #06080D 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 255, 255, 0.95) 0%, transparent 45%),
+        linear-gradient(150deg, #f8fbff 0%, #eef3fc 52%, #fdf8ef 100%);
     }
-
-    .boot-chip {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--emerald);
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.38);
-      padding: 6px 16px;
-      border-radius: 99px;
-      margin-bottom: 14px;
-    }
-
-    .boot-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(26px, 4.5vw, 44px);
-      font-weight: 700;
-      letter-spacing: 1px;
-      margin-bottom: 10px;
-    }
-
-    .boot-sub {
-      max-width: 580px;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.65;
-      margin-bottom: 20px;
-    }
-
-    #errorBanner {
-      display: none;
-      max-width: 540px;
-      background: rgba(244, 63, 94, 0.14);
-      border: 1px solid rgba(244, 63, 94, 0.5);
-      color: #FDA4AF;
-      font-size: 11px;
-      line-height: 1.5;
-      padding: 10px 14px;
-      border-radius: 8px;
-      margin-bottom: 18px;
-    }
-
-    #startBtn {
-      padding: 15px 36px;
-      border-radius: 10px;
-      border: none;
-      background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
-      color: #06080D;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      cursor: pointer;
-      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.3);
-    }
-
-    .top-hud {
+    .blob {
       position: absolute;
-      top: 12px;
-      left: 14px;
-      right: 14px;
-      z-index: 20;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      border-radius: 12px;
-    }
-
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
-
-    .live-dot {
-      width: 9px;
-      height: 9px;
       border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
+      filter: blur(72px);
+      opacity: 0.55;
+      animation: floatBlob 18s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 460px; height: 460px; background: rgba(29, 78, 216, 0.22); top: -110px; left: -90px; }
+    .blob-2 { width: 400px; height: 400px; background: rgba(245, 158, 11, 0.22); top: 14%; right: -100px; animation-delay: -5s; }
+    .blob-3 { width: 420px; height: 420px; background: rgba(14, 165, 233, 0.16); bottom: -120px; left: 28%; animation-delay: -9s; }
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(32px, 24px) scale(1.06); }
     }
 
-    .brand-name { font-size: 12px; font-weight: 800; letter-spacing: 1.2px; }
-    .brand-sub { font-size: 9px; color: var(--muted); margin-top: 2px; }
-
-    .top-badges { display: flex; align-items: center; gap: 6px; }
-
-    .badge-pill {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
+    /* Shared Glass Utilities */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(24px) saturate(175%);
+      -webkit-backdrop-filter: blur(24px) saturate(175%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
-    .badge-live {
-      color: var(--emerald);
-      border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.12);
-    }
+    .container { width: min(1160px, 92%); margin: 0 auto; }
+    h1, h2, h3, .brand-font { font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif; color: var(--navy); letter-spacing: -0.025em; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
 
-    .product-dock {
-      position: absolute;
-      top: 70px;
-      right: 14px;
-      width: 340px;
-      max-width: calc(100vw - 28px);
-      z-index: 20;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+    /* Navbar */
+    .navbar-wrap {
+      position: sticky;
+      top: 12px;
+      z-index: 100;
+      padding: 0 4%;
+      margin-top: 12px;
+    }
+    .navbar {
+      width: min(1160px, 100%);
+      margin: 0 auto;
+      height: var(--nav-h);
+      border-radius: 999px;
+      padding: 0 16px 0 18px;
       display: flex;
-      flex-direction: column;
-      gap: 11px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-    }
-
-    .dock-header {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 9.5px;
-      font-weight: 800;
-      color: var(--cyan);
-      letter-spacing: 1px;
-    }
-
-    .main-product-box {
-      background: rgba(56, 189, 248, 0.07);
-      border: 1.5px solid var(--cyan);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    .cat-tag {
-      display: inline-block;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: var(--gold);
-      background: rgba(226, 184, 87, 0.14);
-      border: 1px solid rgba(226, 184, 87, 0.4);
-      padding: 3px 8px;
-      border-radius: 5px;
-      margin-bottom: 6px;
-    }
-
-    .product-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 20px;
-      font-weight: 700;
-      color: #FFFFFF;
-      line-height: 1.2;
-      margin-bottom: 5px;
-      text-transform: capitalize;
-    }
-
-    .product-desc {
-      font-size: 10.5px;
-      color: #CBD5E1;
-      line-height: 1.5;
-    }
-
-    .conf-row {
-      display: flex;
       justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
       align-items: center;
-      margin-top: 8px;
-      padding-top: 7px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 9.5px;
-      color: var(--emerald);
+      gap: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, #2563eb 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
       font-weight: 800;
-    }
-
-    .matches-box { display: flex; flex-direction: column; gap: 6px; }
-    .match-item { display: flex; flex-direction: column; gap: 3px; }
-
-    .match-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9.5px;
-      color: #E2E8F0;
-      text-transform: capitalize;
-    }
-
-    .match-track {
-      width: 100%;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 99px;
+      font-size: 0.92rem;
+      letter-spacing: -0.03em;
+      box-shadow: 0 8px 20px rgba(15, 33, 71, 0.25);
+      position: relative;
       overflow: hidden;
     }
-
-    .match-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--cyan);
-      border-radius: 99px;
-      transition: width 0.15s ease;
-    }
-
-    .label-box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-    }
-
-    .label-head {
-      font-size: 9px;
-      font-weight: 800;
-      color: var(--gold);
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .label-text {
-      font-size: 10px;
-      color: #CBD5E1;
-      line-height: 1.45;
-      max-height: 54px;
-      overflow-y: auto;
-      word-break: break-word;
-    }
-
-    .bottom-hud {
+    .brand-mark::after {
+      content: "";
       position: absolute;
-      bottom: 12px;
-      left: 14px;
-      right: 14px;
-      z-index: 20;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 12px;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.28), transparent 55%);
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand-text strong { font-family: 'Space Grotesk', sans-serif; font-size: 1.05rem; color: var(--navy); }
+    .brand-text span { font-size: 0.7rem; color: var(--gold); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
+    .nav-link {
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: var(--transition);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-link:hover { color: var(--navy); background: rgba(15, 33, 71, 0.05); }
+    .nav-link.active {
+      color: var(--navy);
+      background: #ffffff;
+      border-color: rgba(15, 33, 71, 0.08);
+      box-shadow: 0 4px 14px rgba(15, 33, 71, 0.08);
     }
 
-    .status-line { font-size: 10px; font-weight: 700; color: #E2E8F0; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-cta {
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 8px 18px rgba(15, 33, 71, 0.2);
+      white-space: nowrap;
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(15, 33, 71, 0.28); }
 
-    .hud-btn {
-      padding: 7px 11px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
-      font-weight: 800;
+    .menu-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-stroke);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--navy);
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
 
-    .hud-btn.scan-cta {
-      background: linear-gradient(135deg, #E2B857 0%, #C5932A 100%);
-      color: #06080D;
-      border: none;
+    .mobile-menu {
+      display: none;
+      width: min(1160px, 100%);
+      margin: 10px auto 0;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mobile-menu.open { display: flex; animation: fadeDown 0.22s ease; }
+    .mobile-menu .nav-link { width: 100%; text-align: left; padding: 12px 16px; border-radius: 12px; }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .hud-btn.active-green {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: rgba(16, 185, 129, 0.5);
-      color: #6EE7B7;
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      line-height: 1;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--navy) 0%, #20448f 100%);
+      color: #fff;
+      box-shadow: 0 12px 26px rgba(15, 33, 71, 0.22);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(15, 33, 71, 0.28); }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b 0%, var(--orange) 100%);
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(249, 115, 22, 0.24);
+    }
+    .btn-gold:hover { transform: translateY(-2px); }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--navy);
+      border-color: var(--glass-stroke);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-glass:hover { background: #fff; transform: translateY(-2px); }
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #22c55e, var(--whatsapp-dark));
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(22, 163, 74, 0.24);
+    }
+    .btn-whatsapp:hover { transform: translateY(-2px); }
+    .btn-yt {
+      background: linear-gradient(135deg, #ef4444, var(--yt));
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(220, 38, 38, 0.22);
+    }
+    .btn-yt:hover { transform: translateY(-2px); }
+    .btn-sm { padding: 9px 14px; font-size: 0.83rem; border-radius: 11px; }
+
+    /* Page Sections (SPA) */
+    main { padding: 34px 0 64px; min-height: calc(100vh - 200px); }
+    .page-section { display: none; animation: pageFade 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+    .page-section.active { display: block; }
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    @media (max-width: 760px) {
-      .product-dock {
-        top: auto;
-        bottom: 64px;
-        left: 12px;
-        right: 12px;
-        width: auto;
-        padding: 10px;
-        gap: 8px;
-      }
-      .product-title { font-size: 17px; }
+    /* Typography helpers */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(217, 155, 38, 0.35);
+      box-shadow: 0 4px 14px rgba(15, 33, 71, 0.05);
+      margin-bottom: 16px;
+    }
+    .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+    .section-head { margin-bottom: 26px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; }
+    .section-head h2 { font-size: clamp(1.55rem, 3vw, 2.2rem); line-height: 1.18; }
+    .section-head p { color: var(--muted); max-width: 60ch; font-size: 0.96rem; margin-top: 6px; }
+    .block-gap { margin-top: 56px; }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      align-items: center;
+      padding: 18px 0 12px;
+    }
+    .hero h1 { font-size: clamp(2.1rem, 4.5vw, 3.45rem); line-height: 1.09; margin-bottom: 16px; }
+    .hero h1 .accent {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--orange) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub { font-size: 1.04rem; color: var(--muted); max-width: 54ch; margin-bottom: 26px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .hero-badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .mini-stat { padding: 13px 14px; border-radius: var(--radius-sm); }
+    .mini-stat strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 1.08rem; color: var(--navy); }
+    .mini-stat span { font-size: 0.78rem; color: var(--muted); }
+
+    .hero-card { border-radius: var(--radius-lg); padding: 24px; position: relative; overflow: hidden; }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.25), transparent 70%);
+      top: -60px;
+      right: -50px;
+      pointer-events: none;
+    }
+    .hero-card-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .hero-card-title h3 { font-size: 1.1rem; }
+    .pill-live {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .tier-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .tier-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 33, 71, 0.06);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .tier-row:hover { transform: translateX(4px); border-color: rgba(217, 155, 38, 0.45); background: #fff; }
+    .tier-row strong { display: block; font-size: 0.9rem; color: var(--navy); }
+    .tier-row small { font-size: 0.75rem; color: var(--muted); }
+    .price-chip {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--navy);
+      background: var(--navy-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .price-chip.free { background: #dcfce7; color: #166534; }
+    .price-chip.gold { background: var(--gold-light); color: #92400e; }
+
+    /* Grids & Cards */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+    .feature-card {
+      border-radius: var(--radius-md);
+      padding: 24px;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .feature-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+    .icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: var(--navy-soft);
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .icon-box.gold { background: var(--gold-light); color: #b45309; }
+    .icon-box.red { background: #fee2e2; color: var(--yt); }
+    .icon-box.green { background: #dcfce7; color: var(--whatsapp-dark); }
+    .feature-card h3 { font-size: 1.12rem; }
+    .feature-card p { font-size: 0.91rem; color: var(--muted); }
+
+    /* Course Store */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .filter-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid var(--glass-stroke);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-pill:hover { color: var(--navy); background: #fff; }
+    .filter-pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .course-card {
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .course-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+    .course-card.featured {
+      border: 1.5px solid rgba(217, 155, 38, 0.55);
+      background: linear-gradient(160deg, rgba(255,255,255,0.92), rgba(254, 243, 199, 0.5));
+    }
+    .course-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .course-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--navy-soft);
+      color: var(--navy);
+    }
+    .course-badge.demo { background: #dcfce7; color: #166534; }
+    .course-badge.top { background: var(--gold-light); color: #92400e; }
+    .course-num { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .course-card h3 { font-size: 1.15rem; line-height: 1.25; }
+    .course-desc { font-size: 0.89rem; color: var(--muted); }
+    .course-points { list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
+    .course-points li {
+      font-size: 0.84rem;
+      color: var(--text);
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+    .course-points li svg { flex-shrink: 0; margin-top: 3px; color: var(--whatsapp); }
+    .course-price-row {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(15, 33, 71, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .price-big { font-family: 'Space Grotesk', sans-serif; font-size: 1.7rem; font-weight: 700; color: var(--navy); }
+    .price-meta { font-size: 0.78rem; color: var(--muted); }
+    .course-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Insurance Free YouTube Banner */
+    .yt-banner {
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      background: linear-gradient(135deg, rgba(15, 33, 71, 0.96) 0%, rgba(27, 58, 122, 0.94) 68%, rgba(217, 155, 38, 0.85) 100%);
+      color: #fff;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      box-shadow: var(--shadow-lg);
+    }
+    .yt-banner h3 { color: #fff; font-size: 1.45rem; margin-bottom: 6px; }
+    .yt-banner p { color: rgba(255,255,255,0.86); font-size: 0.94rem; max-width: 58ch; }
+    .yt-card { border-radius: var(--radius-md); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .yt-card .yt-tag { font-size: 0.72rem; font-weight: 800; color: var(--yt); background: #fee2e2; padding: 3px 9px; border-radius: 999px; width: fit-content; }
+    .yt-card h4 { font-family: 'Space Grotesk', sans-serif; color: var(--navy); font-size: 1.02rem; }
+    .yt-card p { font-size: 0.86rem; color: var(--muted); flex: 1; }
+
+    /* About & Contact */
+    .split-panel { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 22px; align-items: start; }
+    .panel { border-radius: var(--radius-lg); padding: 26px; }
+    .panel h3 { font-size: 1.25rem; margin-bottom: 10px; }
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .checklist li { display: flex; gap: 10px; font-size: 0.92rem; color: var(--text); align-items: flex-start; }
+    .checklist li svg { color: var(--gold); flex-shrink: 0; margin-top: 3px; }
+    .note-box {
+      margin-top: 16px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      background: rgba(254, 243, 199, 0.55);
+      border: 1px solid rgba(217, 155, 38, 0.35);
+      font-size: 0.83rem;
+      color: #78350f;
+    }
+
+    .contact-item {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 15px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.75);
+      border: 1px solid rgba(15, 33, 71, 0.07);
+      margin-bottom: 12px;
+      transition: var(--transition);
+    }
+    .contact-item:hover { background: #fff; transform: translateX(3px); }
+    .contact-item strong { display: block; font-size: 0.92rem; color: var(--navy); }
+    .contact-item span { font-size: 0.84rem; color: var(--muted); word-break: break-word; }
+
+    /* Forms */
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.83rem; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(15, 33, 71, 0.14);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: var(--transition);
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--navy-2);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(27, 58, 122, 0.10);
+    }
+    .textarea { resize: vertical; min-height: 110px; }
+
+    .result-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+    }
+    .result-box.show { display: block; animation: pageFade 0.25s ease; }
+    .result-box p { font-size: 0.86rem; color: #166534; margin-bottom: 10px; }
+
+    /* Refer & Earn */
+    .ref-code-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(15,33,71,0.06), rgba(245,158,11,0.12));
+      border: 1.5px dashed rgba(15, 33, 71, 0.25);
+      margin: 14px 0 18px;
+    }
+    .ref-code-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--navy); letter-spacing: 0.04em; }
+
+    .reward-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    .reward-table th, .reward-table td {
+      padding: 11px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(15, 33, 71, 0.09);
+    }
+    .reward-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .reward-table td strong { color: var(--navy); }
+    .step-row { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+    .step-num {
+      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+      background: var(--navy); color: #fff; font-weight: 700; font-size: 0.85rem;
+      display: grid; place-items: center;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 33, 71, 0.36);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-box {
+      width: min(560px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      position: relative;
+      animation: scaleIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-stroke);
+      background: #fff;
+      color: var(--navy);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .modal-list { list-style: none; display: flex; flex-direction: column; gap: 7px; margin: 12px 0 16px; }
+    .modal-list li { display: flex; gap: 8px; font-size: 0.89rem; align-items: flex-start; }
+    .modal-list li svg { color: var(--whatsapp); flex-shrink: 0; margin-top: 3px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      z-index: 300;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.87rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(15, 33, 71, 0.08);
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(16px);
+      padding: 28px 0;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer-links button { background: none; border: none; color: var(--muted); font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+    .footer-links button:hover { color: var(--navy); }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero, .split-panel { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 780px) {
+      .nav-links, .nav-cta { display: none; }
+      .menu-toggle { display: inline-flex; }
+      .hero-badges { grid-template-columns: 1fr 1fr; }
+      .hero-badges .mini-stat:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .course-actions { grid-template-columns: 1fr; }
+      .yt-banner { padding: 22px; }
+      .panel, .hero-card { padding: 20px; }
+      .navbar { height: 64px; }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div id="bootOverlay">
-      <div class="boot-chip">REAL-TIME OBJECT &amp; PRODUCT RECOGNITION</div>
-      <h1 class="boot-title">OMNIVISION <span style="color:#38BDF8;">AI SCANNER</span></h1>
-      <p class="boot-sub">
-        Point the camera at any object, gadget, bottle, book, accessory, or packaged product to identify what it is and read its brand label.
-      </p>
-      <div id="errorBanner"></div>
-      <button id="startBtn">START OBJECT &amp; PRODUCT SCANNER</button>
-    </div>
-
-    <video id="videoEl" playsinline muted></video>
-    <canvas id="hudCanvas"></canvas>
-
-    <header class="top-hud">
-      <div class="brand-wrap">
-        <div class="live-dot"></div>
-        <div>
-          <div class="brand-name">OMNIVISION AI // <span style="color:#38BDF8;">UNIVERSAL PRODUCT SCANNER</span></div>
-          <div class="brand-sub">FAST VISION ENGINE + LABEL &amp; BARCODE READER</div>
-        </div>
-      </div>
-
-      <div class="top-badges">
-        <span id="scanBadge" class="badge-pill badge-live">LIVE SCANNING</span>
-        <span id="fpsBadge" class="badge-pill">60 FPS</span>
-      </div>
-    </header>
-
-    <aside class="product-dock">
-      <div class="dock-header">
-        <span>IDENTIFIED PRODUCT / OBJECT</span>
-        <span id="audioState" style="color:#10B981;">● VOICE ON</span>
-      </div>
-
-      <div class="main-product-box">
-        <div id="productCat" class="cat-tag">READY TO SCAN</div>
-        <div id="productName" class="product-title">Point at Any Item</div>
-        <div id="productDesc" class="product-desc">
-          Hold any object or product in front of the center reticle for instant identification.
-        </div>
-        <div class="conf-row">
-          <span id="productConf">CONFIDENCE: --%</span>
-          <span id="speakNowBtn" style="cursor:pointer; color:#38BDF8;">🔊 SPEAK</span>
-        </div>
-      </div>
-
-      <div class="matches-box">
-        <div class="match-item">
-          <div class="match-top"><span id="m1Name">1. Scanning...</span><span id="m1Pct">0%</span></div>
-          <div class="match-track"><div id="m1Bar" class="match-fill"></div></div>
-        </div>
-        <div class="match-item">
-          <div class="match-top"><span id="m2Name">2. Scanning...</span><span id="m2Pct">0%</span></div>
-          <div class="match-track"><div id="m2Bar" class="match-fill" style="background:#10B981;"></div></div>
-        </div>
-        <div class="match-item">
-          <div class="match-top"><span id="m3Name">3. Scanning...</span><span id="m3Pct">0%</span></div>
-          <div class="match-track"><div id="m3Bar" class="match-fill" style="background:#E2B857;"></div></div>
-        </div>
-      </div>
-
-      <div class="label-box">
-        <div class="label-head">
-          <span>PACKAGING / BRAND / BARCODE</span>
-          <span id="ocrStatus">IDLE</span>
-        </div>
-        <div id="labelResult" class="label-text">
-          Tap "SCAN BRAND / LABEL" to read text, brand name, or barcode printed on any product.
-        </div>
-      </div>
-    </aside>
-
-    <footer class="bottom-hud">
-      <div id="bottomStatus" class="status-line">RETICLE ACTIVE // AIM AT ANY OBJECT OR PRODUCT</div>
-
-      <div class="btn-row">
-        <button id="deepScanBtn" class="hud-btn scan-cta">SCAN BRAND / LABEL</button>
-        <button id="voiceBtn" class="hud-btn active-green">VOICE: ON</button>
-        <button id="switchCamBtn" class="hud-btn">SWITCH CAM</button>
-      </div>
-    </footer>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
   </div>
 
+  <!-- Navbar -->
+  <div class="navbar-wrap">
+    <nav class="navbar glass" aria-label="Primary Navigation">
+      <div class="brand" onclick="navigateTo('home')" role="button" tabindex="0">
+        <div class="brand-mark">360</div>
+        <div class="brand-text">
+          <strong>Smart Work 360</strong>
+          <span>AI • Store • Insurance</span>
+        </div>
+      </div>
+
+      <ul class="nav-links">
+        <li><button class="nav-link active" data-page="home" onclick="navigateTo('home')">Home</button></li>
+        <li><button class="nav-link" data-page="courses" onclick="navigateTo('courses')">Course Detail</button></li>
+        <li><button class="nav-link" data-page="about" onclick="navigateTo('about')">About</button></li>
+        <li><button class="nav-link" data-page="contact" onclick="navigateTo('contact')">Contact Us</button></li>
+        <li><button class="nav-link" data-page="refer" onclick="navigateTo('refer')">Refer &amp; Earn</button></li>
+      </ul>
+
+      <button class="nav-cta" onclick="navigateTo('courses')">Explore Courses</button>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu" onclick="toggleMobileMenu()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+    </nav>
+
+    <div class="mobile-menu glass-strong" id="mobileMenu">
+      <button class="nav-link active" data-page="home" onclick="navigateTo('home')">Home</button>
+      <button class="nav-link" data-page="courses" onclick="navigateTo('courses')">Course Detail</button>
+      <button class="nav-link" data-page="about" onclick="navigateTo('about')">About</button>
+      <button class="nav-link" data-page="contact" onclick="navigateTo('contact')">Contact Us</button>
+      <button class="nav-link" data-page="refer" onclick="navigateTo('refer')">Refer &amp; Earn</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- 1. HOME -->
+    <section id="page-home" class="page-section active">
+      <div class="hero">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Smart Learning • Affordable Indian Pricing</div>
+          <h1>Master <span class="accent">AI Tools</span> &amp; Smart Digital Skills at Pocket Prices.</h1>
+          <p class="hero-sub">
+            Smart Work 360 par seekhiye practical AI tools, kharidiye budget-friendly digital courses
+            (<strong>₹0 Demo se ₹299</strong> tak), aur YouTube par dekhiye <strong>Cyber Insurance, Fire Insurance</strong> aur safety knowledge — bilkul free.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="navigateTo('courses')">Browse Digital Store</button>
+            <button class="btn btn-gold" onclick="navigateTo('refer')">Refer &amp; Earn</button>
+            <a class="btn btn-glass" id="heroYtBtn" href="https://www.youtube.com/@smartwork360" target="_blank" rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#dc2626"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+              Free Insurance Videos
+            </a>
+          </div>
+          <div class="hero-badges">
+            <div class="mini-stat glass"><strong>₹0 – ₹299</strong><span>One-Time Course Price</span></div>
+            <div class="mini-stat glass"><strong>100% Free</strong><span>YouTube Insurance Hub</span></div>
+            <div class="mini-stat glass"><strong>Manual Share</strong><span>Safe WhatsApp Refer</span></div>
+          </div>
+        </div>
+
+        <div class="hero-card glass-strong">
+          <div class="hero-card-title">
+            <h3>Digital Course Lineup</h3>
+            <span class="pill-live">₹0 Demo Live</span>
+          </div>
+          <div class="tier-list" id="heroTierList"></div>
+          <button class="btn btn-primary" style="width:100%" onclick="navigateTo('courses')">View Full Course Details</button>
+        </div>
+      </div>
+
+      <!-- What We Provide -->
+      <div class="block-gap">
+        <div class="section-head">
+          <div>
+            <h2>Hum Kya Provide Karte Hain</h2>
+            <p>Practical learning, easy-to-buy digital courses, aur honest free insurance awareness — sab ek clean platform par.</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="feature-card glass">
+            <div class="icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2H8V6a4 4 0 0 1 4-4z"/><rect x="4" y="8" width="16" height="12" rx="3"/><circle cx="9.5" cy="14" r="1"/><circle cx="14.5" cy="14" r="1"/></svg>
+            </div>
+            <h3>AI Tools Seekhna</h3>
+            <p>ChatGPT, Gemini, prompt writing, AI image/video creation, aur everyday office ya study automation — simple Hinglish style me step-by-step.</p>
+          </div>
+          <div class="feature-card glass">
+            <div class="icon-box gold">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </div>
+            <h3>Digital Course Store</h3>
+            <p>Chhote Indian budget ke hisab se 4 structured courses — ₹0 Free Demo se lekar ₹99, ₹199 aur ₹299 full mastery packs tak.</p>
+          </div>
+          <div class="feature-card glass">
+            <div class="icon-box red">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Free Insurance Knowledge</h3>
+            <p>YouTube par bilkul free Cyber Insurance, Fire Insurance, shop/home cover aur claim basics ki practical jankari — bina kisi charge ke.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Free YouTube Insurance CTA -->
+      <div class="block-gap">
+        <div class="yt-banner">
+          <div>
+            <h3>YouTube Par Insurance Knowledge — Bilkul Free!</h3>
+            <p>Cyber fraud protection, Fire Insurance for shops &amp; homes, policy terms aur risk awareness videos free me dekhein Smart Work 360 YouTube channel par.</p>
+          </div>
+          <a class="btn btn-yt" id="homeYtBannerBtn" href="https://www.youtube.com/@smartwork360" target="_blank" rel="noopener">Watch Free on YouTube</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COURSE DETAIL & DIGITAL STORE -->
+    <section id="page-courses" class="page-section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Digital Store • Indian Pricing</div>
+          <h2>Smart Work 360 Courses</h2>
+          <p>Free demo try karke shuru karein, aur jab pasand aaye to ₹99, ₹199 ya ₹299 wala course direct WhatsApp par order karein.</p>
+        </div>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="Filter courses">
+        <button class="filter-pill active" data-filter="all" onclick="filterCourses('all')">All Courses (4)</button>
+        <button class="filter-pill" data-filter="free" onclick="filterCourses('free')">Free Demo (₹0)</button>
+        <button class="filter-pill" data-filter="paid" onclick="filterCourses('paid')">Paid Store (₹99–₹299)</button>
+      </div>
+
+      <div class="grid-2" id="coursesGrid"></div>
+
+      <!-- Free YouTube Insurance Knowledge Section -->
+      <div class="block-gap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow"><span class="dot" style="background:var(--yt)"></span> 100% Free Series</div>
+            <h2>YouTube Insurance Knowledge Hub</h2>
+            <p>Course buy karne ki zaroorat nahi — insurance awareness videos sabke liye free uplabdh hain.</p>
+          </div>
+          <a class="btn btn-yt btn-sm" id="courseYtBtn" href="https://www.youtube.com/@smartwork360" target="_blank" rel="noopener">Open YouTube Channel</a>
+        </div>
+        <div class="grid-4" id="insuranceGrid"></div>
+      </div>
+    </section>
+
+    <!-- 3. ABOUT -->
+    <section id="page-about" class="page-section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Our Mission</div>
+          <h2>About Smart Work 360</h2>
+          <p>Practical AI education aur smart risk awareness ko sabke liye simple, honest aur pocket-friendly banana.</p>
+        </div>
+      </div>
+
+      <div class="split-panel">
+        <div class="panel glass-strong">
+          <h3>Why Smart Work 360?</h3>
+          <p style="color:var(--muted); font-size:0.94rem;">
+            Aajkal mehngi courses har koi afford nahi kar sakta, jabki sahi AI tools aur basic insurance awareness har student, shop owner, aur working professional ke kaam ki cheez hai. Smart Work 360 isi gap ko solve karne ke liye banaya gaya hai.
+          </p>
+          <ul class="checklist">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Try Before You Buy:</strong> ₹0 Demo Course se teaching style pehle khud check karein.</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Simple Indian Pricing:</strong> ₹99, ₹199 aur ₹299 — koi hidden monthly charge nahi.</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Free Insurance Education:</strong> Cyber, Fire aur general business insurance basics YouTube par free.</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>No Auto-Spam Sharing:</strong> Refer &amp; Earn WhatsApp sharing sirf aapke click se hoti hai.</span>
+            </li>
+          </ul>
+          <div class="note-box">
+            <strong>Disclaimer:</strong> YouTube par share ki jane wali Cyber/Fire Insurance videos sirf educational awareness ke liye hain. Kisi bhi policy ko lene se pehle licensed advisor ya official insurer policy terms zaroor padhein.
+          </div>
+        </div>
+
+        <div class="panel glass">
+          <h3>3 Core Pillars</h3>
+          <div style="display:flex; flex-direction:column; gap:14px; margin-top:14px;">
+            <div class="glass" style="padding:16px; border-radius:16px;">
+              <strong style="color:var(--navy);">01. AI Productivity First</strong>
+              <p style="font-size:0.87rem; color:var(--muted); margin-top:4px;">Theory nahi, direct daily kaam fast karne wale prompts, tools aur templates.</p>
+            </div>
+            <div class="glass" style="padding:16px; border-radius:16px;">
+              <strong style="color:var(--navy);">02. Digital Store Access</strong>
+              <p style="font-size:0.87rem; color:var(--muted); margin-top:4px;">Clean syllabus, instant WhatsApp support aur one-time payment options.</p>
+            </div>
+            <div class="glass" style="padding:16px; border-radius:16px;">
+              <strong style="color:var(--navy);">03. Smart Protection Knowledge</strong>
+              <p style="font-size:0.87rem; color:var(--muted); margin-top:4px;">Online scams, cyber risks aur fire damage ke against awareness sabke liye free.</p>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
+            <button class="btn btn-primary btn-sm" onclick="navigateTo('courses')">Explore Store</button>
+            <button class="btn btn-glass btn-sm" onclick="navigateTo('contact')">Contact Team</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CONTACT US -->
+    <section id="page-contact" class="page-section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Direct Help</div>
+          <h2>Contact Us</h2>
+          <p>Course buy karne, demo access, insurance video topic suggest karne ya Refer &amp; Earn sawal ke liye message karein.</p>
+        </div>
+      </div>
+
+      <div class="split-panel">
+        <div class="panel glass">
+          <h3>Reach Smart Work 360</h3>
+          <p style="font-size:0.9rem; color:var(--muted); margin-bottom:16px;">Quick reply ke liye WhatsApp ya Email par direct connect karein.</p>
+
+          <a class="contact-item" id="contactWaLink" href="#" target="_blank" rel="noopener">
+            <div class="icon-box green" style="margin:0; flex-shrink:0;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </div>
+            <div>
+              <strong>WhatsApp Support</strong>
+              <span id="displayWaNumber">+91 98765 43210</span>
+            </div>
+          </a>
+
+          <a class="contact-item" id="contactMailLink" href="mailto:contact@smartwork360.in">
+            <div class="icon-box" style="margin:0; flex-shrink:0;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div>
+              <strong>Email</strong>
+              <span id="displayEmail">contact@smartwork360.in</span>
+            </div>
+          </a>
+
+          <a class="contact-item" id="contactYtLink" href="https://www.youtube.com/@smartwork360" target="_blank" rel="noopener">
+            <div class="icon-box red" style="margin:0; flex-shrink:0;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+            </div>
+            <div>
+              <strong>YouTube Channel (Free Insurance)</strong>
+              <span id="displayYt">@smartwork360</span>
+            </div>
+          </a>
+
+          <div class="note-box">
+            <strong>Support Timing:</strong> Typically Mon–Sat, 10:00 AM to 8:00 PM IST. Messages manually open WhatsApp — kuch bhi automatically send nahi hota.
+          </div>
+        </div>
+
+        <div class="panel glass-strong">
+          <h3>Send Inquiry</h3>
+          <form id="contactForm" onsubmit="handleContactSubmit(event)">
+            <div class="form-group">
+              <label for="cName">Your Name *</label>
+              <input class="input" id="cName" type="text" required placeholder="Apna naam likhein" />
+            </div>
+            <div class="form-group">
+              <label for="cPhone">WhatsApp Number</label>
+              <input class="input" id="cPhone" type="tel" placeholder="e.g. 98XXXXXXXX" />
+            </div>
+            <div class="form-group">
+              <label for="cTopic">Topic</label>
+              <select class="select" id="cTopic">
+                <option value="Course Buy / Access (₹0–₹299)">Course Buy / Access (₹0–₹299)</option>
+                <option value="AI Tools Training Inquiry">AI Tools Training Inquiry</option>
+                <option value="Insurance Video Topic Request">Insurance Video Topic Request</option>
+                <option value="Refer & Earn Payout / Help">Refer &amp; Earn Payout / Help</option>
+                <option value="Other Question">Other Question</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cMsg">Message *</label>
+              <textarea class="textarea" id="cMsg" required placeholder="Apna sawal ya course naam likhein..."></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit" style="width:100%">Prepare WhatsApp Message</button>
+          </form>
+
+          <div class="result-box" id="contactResult">
+            <p><strong>Message ready hai!</strong> Neeche button par tap karke manually WhatsApp par bheinjein ya copy karein:</p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <a class="btn btn-whatsapp btn-sm" id="contactPreparedWa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+              <button class="btn btn-glass btn-sm" type="button" onclick="copyText(lastContactText, 'Message copied!')">Copy Message</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. REFER & EARN (MANUAL WHATSAPP) -->
+    <section id="page-refer" class="page-section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow"><span class="dot" style="background:var(--whatsapp)"></span> Manual WhatsApp Share</div>
+          <h2>Refer &amp; Earn</h2>
+          <p>Doston ko Smart Work 360 courses share karein. <strong>Kuch bhi automatically send nahi hota</strong> — message edit karein aur jab chahein tab khud WhatsApp button dabayein.</p>
+        </div>
+      </div>
+
+      <div class="split-panel">
+        <div class="panel glass-strong">
+          <h3>Generate Your Referral Code &amp; Share</h3>
+          <div class="grid-2" style="margin-top:14px;">
+            <div class="form-group">
+              <label for="refName">Your First Name</label>
+              <input class="input" id="refName" type="text" placeholder="e.g. Rahul" oninput="updateReferralCode()" />
+            </div>
+            <div class="form-group">
+              <label for="refDigits">Last 4 Phone Digits</label>
+              <input class="input" id="refDigits" type="text" maxlength="4" placeholder="e.g. 4821" oninput="updateReferralCode()" />
+            </div>
+          </div>
+
+          <div class="ref-code-banner">
+            <div>
+              <small style="display:block; font-size:0.75rem; color:var(--muted); font-weight:600;">Your Unique Code (saved on this device)</small>
+              <span class="ref-code-value" id="refCodeDisplay">SW360-SMART</span>
+            </div>
+            <button class="btn btn-glass btn-sm" type="button" onclick="copyRefCode()">Copy Code</button>
+          </div>
+
+          <div class="form-group">
+            <label for="refTemplate">Choose Share Message</label>
+            <select class="select" id="refTemplate" onchange="buildShareMessage()">
+              <option value="all">Full Smart Work 360 (Courses + Free Insurance)</option>
+              <option value="demo">Course 1: Free Demo (₹0)</option>
+              <option value="c99">Course 2: AI Productivity Pack (₹99)</option>
+              <option value="c199">Course 3: Digital Skills Toolkit (₹199)</option>
+              <option value="c299">Course 4: AI Mastery Pack (₹299)</option>
+              <option value="yt">Free YouTube Cyber &amp; Fire Insurance Videos</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="refMessage">Editable WhatsApp Message (Manual Control)</label>
+            <textarea class="textarea" id="refMessage" style="min-height:145px;"></textarea>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-whatsapp" type="button" onclick="shareReferralOnWhatsApp()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              Share Manually on WhatsApp
+            </button>
+            <button class="btn btn-glass" type="button" onclick="copyText(document.getElementById('refMessage').value, 'Referral message copied!')">Copy Message</button>
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin-top:10px;">
+            Privacy note: Yeh button sirf WhatsApp app kholta hai taaki aap khud choose kar sakein ki kis contact/group ko bhejna hai.
+          </p>
+        </div>
+
+        <div class="panel glass">
+          <h3>How It Works</h3>
+          <div style="margin-top:14px;">
+            <div class="step-row">
+              <div class="step-num">1</div>
+              <div><strong>Code Banayein:</strong><p style="font-size:0.86rem; color:var(--muted);">Apna naam aur mobile ke aakhiri 4 digit daal kar code generate karein.</p></div>
+            </div>
+            <div class="step-row">
+              <div class="step-num">2</div>
+              <div><strong>Manually Share Karein:</strong><p style="font-size:0.86rem; color:var(--muted);">Message review/edit karein aur WhatsApp button dabakar pasand ke friends ko bhejein.</p></div>
+            </div>
+            <div class="step-row">
+              <div class="step-num">3</div>
+              <div><strong>Reward Claim Karein:</strong><p style="font-size:0.86rem; color:var(--muted);">Jab friend checkout par aapka code mention kare, WhatsApp team verify karke reward process karti hai.</p></div>
+            </div>
+          </div>
+
+          <h3 style="margin-top:20px;">Suggested Reward Structure</h3>
+          <p style="font-size:0.8rem; color:var(--muted);">Note: Yeh sample slab hai — aap <code>CONFIG</code> me apna reward amount badal sakte hain.</p>
+          <table class="reward-table">
+            <thead>
+              <tr><th>Course</th><th>Price</th><th>Referral Bonus</th></tr>
+            </thead>
+            <tbody id="rewardTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Course Detail Modal -->
+  <div class="modal-overlay" id="courseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="handleModalBackdrop(event)">
+    <div class="modal-box glass-strong">
+      <button class="modal-close" aria-label="Close" onclick="closeCourseModal()">&times;</button>
+      <div id="modalBadgeWrap" style="margin-bottom:8px;"></div>
+      <h2 id="modalTitle" style="font-size:1.45rem; margin-bottom:4px; padding-right:34px;"></h2>
+      <p id="modalSub" style="color:var(--muted); font-size:0.92rem; margin-bottom:14px;"></p>
+
+      <div style="display:flex; align-items:baseline; justify-content:space-between; padding:12px 16px; border-radius:14px; background:var(--navy-soft); margin-bottom:16px;">
+        <div>
+          <span style="font-size:0.76rem; color:var(--muted); font-weight:700; display:block;">Course Fee</span>
+          <strong id="modalPrice" style="font-family:'Space Grotesk',sans-serif; font-size:1.75rem; color:var(--navy);"></strong>
+        </div>
+        <span id="modalMeta" style="font-size:0.82rem; font-weight:700; color:var(--navy);"></span>
+      </div>
+
+      <h4 style="font-family:'Space Grotesk',sans-serif; color:var(--navy); font-size:0.96rem;">What You Will Learn</h4>
+      <ul class="modal-list" id="modalModules"></ul>
+
+      <div class="form-group">
+        <label for="orderBuyerName">Your Name (for WhatsApp order message)</label>
+        <input class="input" id="orderBuyerName" type="text" placeholder="Apna naam likhein" />
+      </div>
+      <div class="form-group">
+        <label for="orderRefInput">Referral Code (Optional)</label>
+        <input class="input" id="orderRefInput" type="text" placeholder="Agar kisi ne refer kiya ho (e.g. SW360-RAJU4521)" />
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+        <button class="btn btn-whatsapp" style="flex:1;" type="button" onclick="orderSelectedCourseOnWhatsApp()">Order / Get Access on WhatsApp</button>
+        <button class="btn btn-glass" type="button" onclick="closeCourseModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>Smart Work 360</strong> — AI Tools, Digital Store &amp; Free Insurance Awareness • © <span id="yearSpan"></span></div>
+      <div class="footer-links">
+        <button onclick="navigateTo('home')">Home</button>
+        <button onclick="navigateTo('courses')">Courses</button>
+        <button onclick="navigateTo('about')">About</button>
+        <button onclick="navigateTo('contact')">Contact</button>
+        <button onclick="navigateTo('refer')">Refer &amp; Earn</button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
-    // Auto-upgrade HTTP to HTTPS if opened on insecure URL
-    if (location.protocol === 'http:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-      location.replace('https:' + window.location.href.substring(window.location.protocol.length));
-    }
-
-    const PRODUCT_KNOWLEDGE = [
-      { keys: ['bottle', 'cup', 'wine glass', 'bowl'], cat: 'HYDRATION & DRINKWARE', desc: 'Container / bottle / cup used for holding water, tea, coffee, or beverages.' },
-      { keys: ['cell phone'], cat: 'MOBILE ELECTRONICS', desc: 'Portable touchscreen smartphone device used for communication, apps, and media.' },
-      { keys: ['laptop', 'tv', 'keyboard', 'mouse', 'remote'], cat: 'COMPUTING & ELECTRONICS', desc: 'Electronic computing hardware or input peripheral device.' },
-      { keys: ['book', 'clock', 'scissors'], cat: 'STUDY & OFFICE UTILITY', desc: 'Printed book, timepiece, or stationery utility item.' },
-      { keys: ['backpack', 'handbag', 'suitcase', 'umbrella'], cat: 'CARRY GEAR & ACCESSORIES', desc: 'Portable carry bag, luggage, or daily travel accessory.' },
-      { keys: ['chair', 'couch', 'bed', 'dining table'], cat: 'FURNITURE & INTERIORS', desc: 'Indoor furniture fixture designed for seating, work, or rest.' },
-      { keys: ['banana', 'apple', 'sandwich', 'orange', 'broccoli', 'carrot', 'pizza', 'donut', 'cake'], cat: 'FOOD & NUTRITION', desc: 'Edible food item or fresh produce providing dietary energy.' },
-      { keys: ['person'], cat: 'HUMAN SUBJECT', desc: 'Person detected in front of the camera. Hold a product in front of the lens to scan it.' }
-    ];
-
-    function enrichProductInfo(rawLabel) {
-      const clean = rawLabel.trim();
-      const lower = clean.toLowerCase();
-      for (let i = 0; i < PRODUCT_KNOWLEDGE.length; i++) {
-        const entry = PRODUCT_KNOWLEDGE[i];
-        if (entry.keys.some((k) => lower.includes(k))) {
-          return { title: clean, category: entry.cat, description: entry.desc };
+    /* =================================================================
+       SMART WORK 360 — YAHAN APNI DETAILS UPDATE KAREIN
+       ================================================================= */
+    const CONFIG = {
+      brandName: "Smart Work 360",
+      whatsappNumber: "919876543210", // <-- Apna WhatsApp number (91 + 10 digits, bina +)
+      displayPhone: "+91 98765 43210",
+      email: "contact@smartwork360.in",
+      youtubeHandle: "@smartwork360",
+      youtubeUrl: "https://www.youtube.com/@smartwork360", // <-- Apna YouTube channel URL
+      siteUrl: window.location.href.split('#')[0].split('?')[0],
+      courses: [
+        {
+          id: "course-1",
+          num: "Course 01",
+          badge: "FREE DEMO",
+          badgeType: "demo",
+          category: "free",
+          title: "AI Tools Demo Starter",
+          subtitle: "Shuruwat karein ₹0 mein — teaching style aur AI roadmap pehle try karein.",
+          price: 0,
+          priceText: "₹0",
+          meta: "Demo Pack • Hinglish",
+          reward: "Bonus Credits",
+          highlights: [
+            "Best free AI tools overview for daily smart work",
+            "Simple prompt writing formula (copy-paste style)",
+            "Roadmap: student/business ke liye sahi course kaise chunein"
+          ],
+          modules: [
+            "Module 1: AI Tools Introduction — kahan se start karein",
+            "Module 2: ChatGPT & Gemini smart prompt basics",
+            "Module 3: Daily time-saving 5 quick AI tricks",
+            "Module 4: Smart Work 360 full learning roadmap"
+          ]
+        },
+        {
+          id: "course-2",
+          num: "Course 02",
+          badge: "STARTER",
+          badgeType: "normal",
+          category: "paid",
+          title: "AI Productivity Pack",
+          subtitle: "Writing, study notes, resume aur everyday office work ko fast banayein.",
+          price: 99,
+          priceText: "₹99",
+          meta: "One-Time • Digital Access",
+          reward: "₹20 (sample)",
+          highlights: [
+            "Professional emails, notes & resume creation with AI",
+            "Canva + AI ready templates for posters & slides",
+            "20+ ready-to-use productivity prompts"
+          ],
+          modules: [
+            "Module 1: Fast writing, emails & social captions",
+            "Module 2: Study summary & exam revision workflows",
+            "Module 3: Resume, biodata & cover letter maker prompts",
+            "Module 4: Basic Canva + AI design shortcuts",
+            "Bonus: Ready Prompt PDF starter sheet"
+          ]
+        },
+        {
+          id: "course-3",
+          num: "Course 03",
+          badge: "POPULAR",
+          badgeType: "normal",
+          category: "paid",
+          title: "Digital Skills & Creator Toolkit",
+          subtitle: "Content creators, freelancers aur small shop owners ke liye practical pack.",
+          price: 199,
+          priceText: "₹199",
+          meta: "One-Time • Digital Access",
+          reward: "₹40 (sample)",
+          highlights: [
+            "AI image, poster & short video script workflows",
+            "Social media content calendar banana",
+            "Digital store & freelancing start checklist"
+          ],
+          modules: [
+            "Module 1: AI image & visual brand prompt system",
+            "Module 2: Reels/YouTube script & voice workflow",
+            "Module 3: 30-day content planning with AI",
+            "Module 4: Local business digital service pitch basics",
+            "Bonus: Creator workflow & checklist kit"
+          ]
+        },
+        {
+          id: "course-4",
+          num: "Course 04",
+          badge: "BEST VALUE",
+          badgeType: "top",
+          category: "paid",
+          title: "Complete Smart Work 360 AI Mastery",
+          subtitle: "End-to-end AI mastery — Course 1–3 ke fundamentals plus advanced automation.",
+          price: 299,
+          priceText: "₹299",
+          meta: "Full Pack • One-Time",
+          reward: "₹60 (sample)",
+          highlights: [
+            "All core AI tools + business workflow automation",
+            "Marketing creatives, ad copy & lead sheet ideas",
+            "Priority WhatsApp doubt guidance & templates"
+          ],
+          modules: [
+            "Module 1: Complete prompt engineering playbook",
+            "Module 2: AI for marketing, ads & WhatsApp sales copy",
+            "Module 3: No-code automation workflows (Forms + Sheets)",
+            "Module 4: AI video, voice & design production pipeline",
+            "Module 5: Digital product launch & pricing blueprint",
+            "Bonus: All master templates & priority Q&A guide"
+          ]
         }
-      }
-      return {
-        title: clean,
-        category: 'IDENTIFIED OBJECT',
-        description: `Recognized physical item classified as "${clean}". Tap "SCAN BRAND / LABEL" to read printed text.`
-      };
-    }
-
-    const state = {
-      running: false,
-      facingMode: 'environment',
-      voiceEnabled: true,
-      selectedVoice: null,
-      lastSpokenTitle: '',
-      lastSpokenTime: 0,
-      cocoModel: null,
-      detections: [],
-      isOcrBusy: false,
+      ],
+      insuranceVideos: [
+        {
+          tag: "CYBER INSURANCE • FREE",
+          title: "Cyber Insurance Basics & Online Fraud Cover",
+          desc: "UPI/phishing scams, identity theft aur business data risk ke liye cyber policy kaise kaam karti hai."
+        },
+        {
+          tag: "FIRE INSURANCE • FREE",
+          title: "Fire Insurance for Shops, Homes & Godowns",
+          desc: "Standard fire cover me kya include hota hai, kya exclusions hain, aur claim checklist kya honi chahiye."
+        },
+        {
+          tag: "BUSINESS RISK • FREE",
+          title: "Small Business Insurance Guide (Hindi)",
+          desc: "Local shop owners aur offices ke liye basic commercial risk protection ki simple samajh."
+        },
+        {
+          tag: "AWARENESS • FREE",
+          title: "Insurance Policy Terms Padhne Ka Sahi Tarika",
+          desc: "Deductible, sum insured, waiting period aur claim rejection se bachne ke key tips."
+        }
+      ]
     };
 
-    const videoEl = document.getElementById('videoEl');
-    const hudCanvas = document.getElementById('hudCanvas');
-    const hudCtx = hudCanvas.getContext('2d', { desynchronized: true });
-    const bootOverlay = document.getElementById('bootOverlay');
-    const errorBanner = document.getElementById('errorBanner');
-    const startBtn = document.getElementById('startBtn');
-    const fpsBadge = document.getElementById('fpsBadge');
-    const audioState = document.getElementById('audioState');
+    /* State */
+    let activeCourseModalId = null;
+    let lastContactText = "";
+    let toastTimer = null;
 
-    const productCat = document.getElementById('productCat');
-    const productName = document.getElementById('productName');
-    const productDesc = document.getElementById('productDesc');
-    const productConf = document.getElementById('productConf');
-    const bottomStatus = document.getElementById('bottomStatus');
-    const ocrStatus = document.getElementById('ocrStatus');
-    const labelResult = document.getElementById('labelResult');
-
-    function showError(msg) {
-      errorBanner.style.display = 'block';
-      errorBanner.textContent = msg;
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
     }
 
-    function loadVoice() {
-      if (!('speechSynthesis' in window)) return;
-      const voices = window.speechSynthesis.getVoices();
-      if (!voices.length) return;
-      state.selectedVoice =
-        voices.find((v) => /natural|google|aria|jenny|neerja|samantha/i.test(v.name) && v.lang.startsWith('en')) ||
-        voices.find((v) => v.lang.startsWith('en')) ||
-        voices[0];
-    }
-    if ('speechSynthesis' in window) {
-      loadVoice();
-      window.speechSynthesis.onvoiceschanged = loadVoice;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    function speak(text, interrupt = false) {
-      if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
-      if (!interrupt && window.speechSynthesis.speaking) return;
-      if (interrupt) window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      if (state.selectedVoice) u.voice = state.selectedVoice;
-      u.rate = 0.92;
-      window.speechSynthesis.speak(u);
-    }
-
-    document.getElementById('speakNowBtn').addEventListener('click', () => {
-      speak(`This item is ${productName.textContent}. ${productDesc.textContent}`, true);
-    });
-
-    document.getElementById('voiceBtn').addEventListener('click', (e) => {
-      state.voiceEnabled = !state.voiceEnabled;
-      e.target.textContent = state.voiceEnabled ? 'VOICE: ON' : 'VOICE: OFF';
-      e.target.classList.toggle('active-green', state.voiceEnabled);
-      audioState.textContent = state.voiceEnabled ? '● VOICE ON' : '● MUTED';
-      if (!state.voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-    });
-
-    let stream = null;
-    async function startCamera() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('HTTPS_REQUIRED: Browser ne camera block kiya hai kyunki site HTTP (Not Secure) par hai. URL mein https:// lagayein.');
+    function copyText(text, successMsg = "Copied!") {
+      if (!text) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
       }
-      if (stream) stream.getTracks().forEach((t) => t.stop());
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: state.facingMode }, width: { ideal: 640 }, height: { ideal: 480 } },
-          audio: false,
-        });
-      } catch (e) {
-        state.facingMode = 'user';
-        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-      }
-      videoEl.srcObject = stream;
-      videoEl.classList.toggle('mirrored', state.facingMode === 'user');
-      await videoEl.play();
     }
 
-    document.getElementById('switchCamBtn').addEventListener('click', async () => {
-      state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
-      await startCamera();
-    });
-
-    function resizeHud() {
-      hudCanvas.width = window.innerWidth;
-      hudCanvas.height = window.innerHeight;
-    }
-    resizeHud();
-    window.addEventListener('resize', resizeHud);
-
-    async function runBrandAndLabelScan() {
-      if (state.isOcrBusy || videoEl.readyState < 2) return;
-      state.isOcrBusy = true;
-      ocrStatus.textContent = 'READING LABEL...';
-      ocrStatus.style.color = '#38BDF8';
-      labelResult.textContent = 'Scanning product packaging, brand text, and barcodes...';
-
-      try {
-        const snap = document.createElement('canvas');
-        snap.width = videoEl.videoWidth || 640;
-        snap.height = videoEl.videoHeight || 480;
-        snap.getContext('2d').drawImage(videoEl, 0, 0, snap.width, snap.height);
-
-        let barcodeText = '';
-        if ('BarcodeDetector' in window) {
-          try {
-            const detector = new BarcodeDetector();
-            const codes = await detector.detect(snap);
-            if (codes && codes.length > 0) {
-              barcodeText = `BARCODE (${codes[0].format}): ${codes[0].rawValue}\n`;
-            }
-          } catch (e) {}
-        }
-
-        const ocrRes = await Tesseract.recognize(snap, 'eng');
-        const rawText = (ocrRes.data.text || '')
-          .replace(/[^a-zA-Z0-9\s\-&.,%/]/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-
-        if (barcodeText || rawText.length > 2) {
-          labelResult.textContent = (barcodeText + (rawText ? `TEXT / BRAND: "${rawText.slice(0, 140)}"` : '')).trim();
-          ocrStatus.textContent = 'LABEL LOCKED';
-          ocrStatus.style.color = '#10B981';
-          speak(`Label reads: ${rawText.slice(0, 60)}`, true);
-        } else {
-          labelResult.textContent = 'No clear printed text detected. Hold packaging closer and tap again.';
-          ocrStatus.textContent = 'NO TEXT';
-          ocrStatus.style.color = '#E2B857';
-        }
-      } catch (err) {
-        labelResult.textContent = 'Label scan complete. Ensure bright light on packaging.';
-        ocrStatus.textContent = 'READY';
-      }
-      state.isOcrBusy = false;
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(successMsg); }
+      catch { showToast("Copy failed — manually select text."); }
+      document.body.removeChild(ta);
     }
 
-    document.getElementById('deepScanBtn').addEventListener('click', runBrandAndLabelScan);
-
-    function renderHud() {
-      const W = hudCanvas.width;
-      const H = hudCanvas.height;
-      hudCtx.clearRect(0, 0, W, H);
-
-      const vw = videoEl.videoWidth || 640;
-      const vh = videoEl.videoHeight || 480;
-      const scale = Math.max(W / vw, H / vh);
-      const offsetX = (W - vw * scale) / 2;
-      const offsetY = (H - vh * scale) / 2;
-
-      state.detections.forEach((det) => {
-        if (det.score < 0.42) return;
-        let [bx, by, bw, bh] = det.bbox;
-        if (state.facingMode === 'user') bx = vw - bx - bw;
-        const x = offsetX + bx * scale;
-        const y = offsetY + by * scale;
-        const w = bw * scale;
-        const h = bh * scale;
-
-        hudCtx.strokeStyle = '#10B981';
-        hudCtx.lineWidth = 2.5;
-        hudCtx.strokeRect(x, y, w, h);
-
-        const tag = `${det.class.toUpperCase()} ${Math.round(det.score * 100)}%`;
-        hudCtx.fillStyle = 'rgba(16, 185, 129, 0.92)';
-        hudCtx.fillRect(x, Math.max(0, y - 22), hudCtx.measureText(tag).width + 14, 22);
-        hudCtx.fillStyle = '#06080D';
-        hudCtx.font = 'bold 11px JetBrains Mono, monospace';
-        hudCtx.fillText(tag, x + 7, Math.max(15, y - 7));
+    /* Navigation */
+    function navigateTo(pageId) {
+      const valid = ["home", "courses", "about", "contact", "refer"];
+      const target = valid.includes(pageId) ? pageId : "home";
+      document.querySelectorAll(".page-section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById("page-" + target).classList.add("active");
+      document.querySelectorAll(".nav-link").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === target);
       });
-
-      const cx = W * 0.42;
-      const cy = H * 0.5;
-      const boxW = Math.min(W * 0.44, 260);
-      const boxH = Math.min(H * 0.44, 260);
-      const x1 = cx - boxW / 2, y1 = cy - boxH / 2;
-      const x2 = cx + boxW / 2, y2 = cy + boxH / 2;
-      const len = 24;
-
-      hudCtx.strokeStyle = '#38BDF8';
-      hudCtx.lineWidth = 2.5;
-      hudCtx.beginPath();
-      hudCtx.moveTo(x1, y1 + len); hudCtx.lineTo(x1, y1); hudCtx.lineTo(x1 + len, y1);
-      hudCtx.moveTo(x2 - len, y1); hudCtx.lineTo(x2, y1); hudCtx.lineTo(x2, y1 + len);
-      hudCtx.moveTo(x1, y2 - len); hudCtx.lineTo(x1, y2); hudCtx.lineTo(x1 + len, y2);
-      hudCtx.moveTo(x2 - len, y2); hudCtx.lineTo(x2, y2); hudCtx.lineTo(x2, y2 - len);
-      hudCtx.stroke();
+      document.getElementById("mobileMenu").classList.remove("open");
+      if (window.location.hash !== "#" + target) {
+        history.replaceState(null, "", "#" + target);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    startBtn.addEventListener('click', async () => {
-      errorBanner.style.display = 'none';
+    function toggleMobileMenu() {
+      document.getElementById("mobileMenu").classList.toggle("open");
+    }
+
+    /* Render Content */
+    function renderHeroTiers() {
+      const wrap = document.getElementById("heroTierList");
+      wrap.innerHTML = CONFIG.courses.map(c => {
+        const chipClass = c.price === 0 ? "free" : (c.price === 299 ? "gold" : "");
+        return `
+          <div class="tier-row" onclick="openCourseModal('${c.id}')">
+            <div>
+              <strong>${escapeHtml(c.title)}</strong>
+              <small>${escapeHtml(c.num)} • ${escapeHtml(c.badge)}</small>
+            </div>
+            <span class="price-chip ${chipClass}">${escapeHtml(c.priceText)}</span>
+          </div>`;
+      }).join("");
+    }
+
+    function renderCourses(filter = "all") {
+      const grid = document.getElementById("coursesGrid");
+      const list = filter === "all" ? CONFIG.courses : CONFIG.courses.filter(c => c.category === filter);
+      grid.innerHTML = list.map(c => {
+        const badgeCls = c.badgeType === "demo" ? "demo" : (c.badgeType === "top" ? "top" : "");
+        const featuredCls = c.price === 299 ? "featured" : "";
+        return `
+          <article class="course-card glass-strong ${featuredCls}">
+            <div class="course-top">
+              <span class="course-badge ${badgeCls}">${escapeHtml(c.badge)}</span>
+              <span class="course-num">${escapeHtml(c.num)}</span>
+            </div>
+            <h3>${escapeHtml(c.title)}</h3>
+            <p class="course-desc">${escapeHtml(c.subtitle)}</p>
+            <ul class="course-points">
+              ${c.highlights.map(h => `
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>${escapeHtml(h)}</span>
+                </li>`).join("")}
+            </ul>
+            <div class="course-price-row">
+              <div>
+                <div class="price-big">${escapeHtml(c.priceText)}</div>
+                <div class="price-meta">${escapeHtml(c.meta)}</div>
+              </div>
+              <span style="font-size:0.78rem; font-weight:700; color:var(--gold);">${c.price === 0 ? "Try Free" : "One-Time Fee"}</span>
+            </div>
+            <div class="course-actions">
+              <button class="btn btn-glass btn-sm" onclick="openCourseModal('${c.id}')">View Details</button>
+              <button class="btn btn-primary btn-sm" onclick="openCourseModal('${c.id}', true)">${c.price === 0 ? "Get Free Demo" : "Buy Now"}</button>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    function filterCourses(filter) {
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === filter);
+      });
+      renderCourses(filter);
+    }
+
+    function renderInsuranceVideos() {
+      const grid = document.getElementById("insuranceGrid");
+      grid.innerHTML = CONFIG.insuranceVideos.map(v => `
+        <div class="yt-card glass">
+          <span class="yt-tag">${escapeHtml(v.tag)}</span>
+          <h4>${escapeHtml(v.title)}</h4>
+          <p>${escapeHtml(v.desc)}</p>
+          <a class="btn btn-yt btn-sm" href="${escapeHtml(CONFIG.youtubeUrl)}" target="_blank" rel="noopener">Watch Free</a>
+        </div>`).join("");
+    }
+
+    function renderRewardTable() {
+      const tbody = document.getElementById("rewardTableBody");
+      tbody.innerHTML = CONFIG.courses.map(c => `
+        <tr>
+          <td><strong>${escapeHtml(c.title)}</strong></td>
+          <td>${escapeHtml(c.priceText)}</td>
+          <td>${escapeHtml(c.reward)}</td>
+        </tr>`).join("");
+    }
+
+    /* Course Detail & Order Modal (Manual WhatsApp) */
+    function openCourseModal(courseId, focusOrder = false) {
+      const c = CONFIG.courses.find(x => x.id === courseId);
+      if (!c) return;
+      activeCourseModalId = c.id;
+      const badgeCls = c.badgeType === "demo" ? "demo" : (c.badgeType === "top" ? "top" : "");
+      document.getElementById("modalBadgeWrap").innerHTML = `<span class="course-badge ${badgeCls}">${escapeHtml(c.badge)} • ${escapeHtml(c.num)}</span>`;
+      document.getElementById("modalTitle").textContent = c.title;
+      document.getElementById("modalSub").textContent = c.subtitle;
+      document.getElementById("modalPrice").textContent = c.priceText;
+      document.getElementById("modalMeta").textContent = c.meta;
+      document.getElementById("modalModules").innerHTML = c.modules.map(m => `
+        <li>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>${escapeHtml(m)}</span>
+        </li>`).join("");
+
+      const savedRef = new URLSearchParams(window.location.search).get("ref") || "";
+      if (savedRef && !document.getElementById("orderRefInput").value) {
+        document.getElementById("orderRefInput").value = savedRef;
+      }
+
+      document.getElementById("courseModal").classList.add("open");
+      if (focusOrder) {
+        setTimeout(() => document.getElementById("orderBuyerName").focus(), 120);
+      }
+    }
+
+    function closeCourseModal() {
+      document.getElementById("courseModal").classList.remove("open");
+      activeCourseModalId = null;
+    }
+
+    function handleModalBackdrop(e) {
+      if (e.target.id === "courseModal") closeCourseModal();
+    }
+
+    function orderSelectedCourseOnWhatsApp() {
+      const c = CONFIG.courses.find(x => x.id === activeCourseModalId);
+      if (!c) return;
+      const buyer = document.getElementById("orderBuyerName").value.trim() || "Learner";
+      const refCode = document.getElementById("orderRefInput").value.trim();
+      const lines = [
+        `Namaste ${CONFIG.brandName}!`,
+        `Mujhe yeh course chahiye:`,
+        `• Course: ${c.title} (${c.priceText})`,
+        `• Name: ${buyer}`
+      ];
+      if (refCode) lines.push(`• Referral Code: ${refCode}`);
+      lines.push(`Kripya next steps / payment & access details share karein.`);
+      const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank", "noopener");
+      showToast("WhatsApp khul raha hai — manually Send dabayein.");
+    }
+
+    /* Contact Form (Manual WhatsApp) */
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("cName").value.trim();
+      const phone = document.getElementById("cPhone").value.trim();
+      const topic = document.getElementById("cTopic").value;
+      const msg = document.getElementById("cMsg").value.trim();
+
+      const lines = [
+        `Hello ${CONFIG.brandName} Team,`,
+        `Name: ${name}`
+      ];
+      if (phone) lines.push(`Phone: ${phone}`);
+      lines.push(`Topic: ${topic}`);
+      lines.push(`Message: ${msg}`);
+
+      lastContactText = lines.join("\n");
+      document.getElementById("contactPreparedWa").href =
+        `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(lastContactText)}`;
+      document.getElementById("contactResult").classList.add("show");
+      showToast("Message ready — ab manually WhatsApp button dabayein.");
+    }
+
+    /* Refer & Earn (STRICTLY MANUAL WHATSAPP SHARE) */
+    function getCleanRefCode() {
+      const nameRaw = document.getElementById("refName").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+      const digitsRaw = document.getElementById("refDigits").value.trim().replace(/\D/g, "").slice(0, 4);
+      if (!nameRaw && !digitsRaw) return "SW360-SMART";
+      return `SW360-${nameRaw || "USER"}${digitsRaw}`;
+    }
+
+    function updateReferralCode() {
+      const code = getCleanRefCode();
+      document.getElementById("refCodeDisplay").textContent = code;
       try {
-        startBtn.textContent = '1/2 OPENING CAMERA...';
-        await startCamera();
-
-        startBtn.textContent = '2/2 LOADING FAST AI MODEL...';
-        if (typeof cocoSsd === 'undefined') {
-          throw new Error('AI Library CDN se load nahi hui. Internet connection check karke page refresh karein.');
-        }
-        state.cocoModel = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
-
-        bootOverlay.style.display = 'none';
-        state.running = true;
-        speak('Universal object scanner activated.', true);
-        startLoops();
-      } catch (err) {
-        showError(`Error: ${err.message || err}`);
-        startBtn.textContent = 'RETRY LAUNCH';
-      }
-    });
-
-    function startLoops() {
-      async function visionLoop() {
-        if (!state.running) return;
-        if (videoEl.readyState >= 2 && state.cocoModel) {
-          try {
-            const dets = await state.cocoModel.detect(videoEl);
-            state.detections = dets || [];
-
-            // Sort by confidence
-            const sorted = [...state.detections].sort((a, b) => b.score - a.score);
-            for (let i = 0; i < 3; i++) {
-              const nameEl = document.getElementById(`m${i + 1}Name`);
-              const pctEl = document.getElementById(`m${i + 1}Pct`);
-              const barEl = document.getElementById(`m${i + 1}Bar`);
-              if (sorted[i]) {
-                const pct = Math.min(99, Math.round(sorted[i].score * 100));
-                nameEl.textContent = `${i + 1}. ${sorted[i].class}`;
-                pctEl.textContent = `${pct}%`;
-                barEl.style.width = `${pct}%`;
-              } else {
-                nameEl.textContent = `${i + 1}. --`;
-                pctEl.textContent = `0%`;
-                barEl.style.width = `0%`;
-              }
-            }
-
-            if (sorted.length > 0) {
-              // Prioritize non-person product if person is in background
-              const target = sorted.find((d) => d.class !== 'person' && d.score > 0.45) || sorted[0];
-              const pct = Math.round(target.score * 100);
-              const info = enrichProductInfo(target.class);
-
-              productCat.textContent = info.category;
-              productName.textContent = info.title;
-              productDesc.textContent = info.description;
-              productConf.textContent = `CONFIDENCE: ${pct}%`;
-              bottomStatus.textContent = `DETECTED: ${info.title.toUpperCase()} (${pct}%)`;
-
-              const now = performance.now();
-              if (state.lastSpokenTitle !== info.title && pct >= 52 && now - state.lastSpokenTime > 4000) {
-                state.lastSpokenTitle = info.title;
-                state.lastSpokenTime = now;
-                speak(`Detected ${info.title}.`, false);
-              }
-            }
-          } catch (e) {}
-        }
-        setTimeout(visionLoop, 140);
-      }
-      visionLoop();
-
-      let frames = 0;
-      let lastTick = performance.now();
-      function renderLoop(now) {
-        if (!state.running) return;
-        frames++;
-        if (now - lastTick >= 500) {
-          fpsBadge.textContent = `${Math.round((frames * 1000) / (now - lastTick))} FPS`;
-          frames = 0;
-          lastTick = now;
-        }
-        renderHud();
-        requestAnimationFrame(renderLoop);
-      }
-      requestAnimationFrame(renderLoop);
+        localStorage.setItem("sw360_ref_name", document.getElementById("refName").value.trim());
+        localStorage.setItem("sw360_ref_digits", document.getElementById("refDigits").value.trim());
+      } catch (_) {}
+      buildShareMessage();
     }
+
+    function copyRefCode() {
+      copyText(document.getElementById("refCodeDisplay").textContent, "Referral code copied!");
+    }
+
+    function buildShareMessage() {
+      const code = document.getElementById("refCodeDisplay").textContent;
+      const type = document.getElementById("refTemplate").value;
+      const base = `${CONFIG.siteUrl}?ref=${encodeURIComponent(code)}`;
+      let msg = "";
+
+      if (type === "demo") {
+        msg = `Hey! Smart Work 360 ka *AI Tools Free Demo Course (₹0)* try karo — simple Hinglish me AI seekhne ke liye mast hai.\nLink: ${base}#courses\nUse Referral Code: *${code}*`;
+      } else if (type === "c99") {
+        msg = `Smart Work 360 ka *AI Productivity Pack (sirf ₹99)* check karo — notes, resume, Canva + AI prompts ek jagah.\nLink: ${base}#courses\nReferral Code: *${code}*`;
+      } else if (type === "c199") {
+        msg = `Creators aur students ke liye Smart Work 360 ka *Digital Skills Toolkit (₹199)* useful hai!\nLink: ${base}#courses\nReferral Code: *${code}*`;
+      } else if (type === "c299") {
+        msg = `Complete AI tools aur automation seekhne ke liye *Smart Work 360 AI Mastery (₹299)* best value pack hai.\nLink: ${base}#courses\nReferral Code: *${code}*`;
+      } else if (type === "yt") {
+        msg = `YouTube par Cyber Insurance aur Fire Insurance bilkul FREE seekhne ke liye Smart Work 360 channel dekho:\n${CONFIG.youtubeUrl}\nCourses Store: ${base}#courses`;
+      } else {
+        msg = `Namaste! Main *Smart Work 360* recommend kar raha/rahi hoon:\n• AI Tools Courses (₹0 Demo | ₹99 | ₹199 | ₹299)\n• Cyber & Fire Insurance Knowledge — YouTube par Free!\n\nExplore here: ${base}\nMy Referral Code: *${code}*`;
+      }
+      document.getElementById("refMessage").value = msg;
+    }
+
+    function shareReferralOnWhatsApp() {
+      const msg = document.getElementById("refMessage").value.trim();
+      if (!msg) {
+        showToast("Pehle share message likhein.");
+        return;
+      }
+      // Strictly user-initiated manual share (wa.me/?text= lets user pick recipient)
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      showToast("WhatsApp khul gaya — ab contact select karke Send karein.");
+    }
+
+    /* Init */
+    function init() {
+      document.getElementById("yearSpan").textContent = new Date().getFullYear();
+
+      // Bind config links
+      ["heroYtBtn", "homeYtBannerBtn", "courseYtBtn", "contactYtLink"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = CONFIG.youtubeUrl;
+      });
+      document.getElementById("contactWaLink").href = `https://wa.me/${CONFIG.whatsappNumber}`;
+      document.getElementById("displayWaNumber").textContent = CONFIG.displayPhone;
+      document.getElementById("contactMailLink").href = `mailto:${CONFIG.email}`;
+      document.getElementById("displayEmail").textContent = CONFIG.email;
+      document.getElementById("displayYt").textContent = CONFIG.youtubeHandle;
+
+      renderHeroTiers();
+      renderCourses("all");
+      renderInsuranceVideos();
+      renderRewardTable();
+
+      // Restore saved referral info
+      try {
+        const sn = localStorage.getItem("sw360_ref_name") || "";
+        const sd = localStorage.getItem("sw360_ref_digits") || "";
+        if (sn) document.getElementById("refName").value = sn;
+        if (sd) document.getElementById("refDigits").value = sd;
+      } catch (_) {}
+      updateReferralCode();
+
+      // Route from URL hash
+      const initialHash = window.location.hash.replace("#", "");
+      if (initialHash) navigateTo(initialHash);
+
+      window.addEventListener("hashchange", () => {
+        const h = window.location.hash.replace("#", "");
+        if (h) navigateTo(h);
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closeCourseModal();
+      });
+    }
+
+    init();
   </script>
 </body>
 </html>
