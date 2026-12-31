@@ -9,7 +9,7 @@
       :root {
         --bg1: #ffeef4;
         --bg2: #f7cfd9;
-        --card: rgba(255, 250, 252, 0.92);
+        --card: rgba(255, 250, 252, 0.94);
         --ink: #3b1e2e;
         --muted: #784f64;
         --rose: #d94178;
@@ -37,7 +37,6 @@
         overflow-x: hidden;
       }
 
-      /* Floating hearts background */
       .bg-hearts {
         position: fixed;
         inset: 0;
@@ -49,7 +48,6 @@
       .float-heart {
         position: absolute;
         bottom: -40px;
-        font-size: 18px;
         opacity: 0.45;
         animation: riseHeart linear infinite;
       }
@@ -61,7 +59,6 @@
         100% { transform: translateY(-112vh) scale(1.25) rotate(25deg); opacity: 0; }
       }
 
-      /* Burst effect (fataka + hearts) */
       .burst-layer {
         position: fixed;
         inset: 0;
@@ -179,7 +176,6 @@
         font-weight: 900;
         display: grid;
         place-items: center;
-        box-shadow: 0 8px 18px -8px rgba(166, 38, 85, 0.6);
       }
 
       .keypad {
@@ -199,7 +195,6 @@
         font-size: 1.2rem;
         font-weight: 800;
         cursor: pointer;
-        box-shadow: 0 4px 10px -6px rgba(122, 34, 68, 0.25);
       }
 
       .key:active {
@@ -216,7 +211,7 @@
         margin-top: 12px;
       }
 
-      /* Envelope / Delivery */
+      /* Envelope */
       .envelope {
         margin: 16px auto;
         padding: 34px 18px;
@@ -225,11 +220,6 @@
         border: 2.5px solid var(--gold);
         cursor: pointer;
         box-shadow: 0 18px 34px -18px rgba(122, 34, 68, 0.45);
-        transition: transform 0.25s ease;
-      }
-
-      .envelope:active {
-        transform: scale(0.97);
       }
 
       .seal {
@@ -242,10 +232,9 @@
         display: grid;
         place-items: center;
         font-size: 1.7rem;
-        box-shadow: 0 10px 24px -8px rgba(166, 38, 85, 0.65);
       }
 
-      /* Interactive Wish Cards */
+      /* Wish Cards */
       .wish-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -267,56 +256,85 @@
         font-weight: 800;
         color: var(--rose-dark);
         cursor: pointer;
-        transition: transform 0.2s ease, background 0.25s ease;
       }
 
       .wish-card.opened {
         border-style: solid;
         background: #ffe3ee;
         color: var(--ink);
-        transform: scale(1.02);
       }
 
-      /* Photos */
-      .photo-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-        margin: 14px 0;
+      /* Swipe Card Stack */
+      .stack-wrap {
+        position: relative;
+        width: 100%;
+        height: 360px;
+        margin: 12px 0 10px;
+        touch-action: pan-y;
       }
 
-      .photo-card {
-        aspect-ratio: 4 / 5;
-        border-radius: 16px;
+      .swipe-card {
+        position: absolute;
+        inset: 0;
+        border-radius: 22px;
         overflow: hidden;
         background: #ffe6f0;
-        border: 1.5px solid var(--line);
-        position: relative;
-        cursor: pointer;
+        border: 2px solid #fff;
+        box-shadow: 0 18px 36px -16px rgba(59, 30, 46, 0.45);
+        transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+        user-select: none;
+        cursor: grab;
       }
 
-      .photo-card img {
+      .swipe-card:active {
+        cursor: grabbing;
+      }
+
+      .swipe-card img {
         width: 100%;
         height: 100%;
         object-fit: cover;
         display: block;
+        pointer-events: none;
       }
 
-      .photo-card.missing::after {
-        content: attr(data-file);
-        position: absolute;
-        inset: 0;
+      .swipe-card.missing {
         display: grid;
         place-items: center;
-        padding: 8px;
-        font-size: 0.7rem;
+        padding: 16px;
+        text-align: center;
+        font-size: 0.82rem;
         font-weight: 700;
         color: var(--muted);
-        text-align: center;
-        word-break: break-word;
       }
 
-      /* Long Typewriter Letter */
+      .swipe-counter {
+        text-align: center;
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: var(--rose-dark);
+        margin-bottom: 10px;
+      }
+
+      .swipe-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .swipe-pad {
+        padding: 11px;
+        border-radius: 14px;
+        background: #ffe3ee;
+        color: var(--rose-dark);
+        font-weight: 800;
+        font-size: 0.88rem;
+        text-align: center;
+        cursor: pointer;
+      }
+
+      /* Letter */
       .letter-box {
         background: #fff;
         border: 1.5px solid var(--line);
@@ -360,7 +378,7 @@
       }
 
       .next-card {
-        margin-top: 14px;
+        margin-top: 10px;
         padding: 14px;
         border-radius: 16px;
         background: linear-gradient(135deg, var(--rose), var(--rose-dark));
@@ -369,35 +387,11 @@
         font-size: 0.95rem;
         text-align: center;
         cursor: pointer;
-        box-shadow: 0 12px 24px -10px rgba(166, 38, 85, 0.55);
       }
 
       .next-card.soft {
         background: #ffe3ee;
         color: var(--rose-dark);
-        box-shadow: none;
-      }
-
-      /* Lightbox */
-      .lightbox {
-        position: fixed;
-        inset: 0;
-        background: rgba(24, 8, 16, 0.9);
-        display: none;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        z-index: 60;
-      }
-
-      .lightbox.open {
-        display: flex;
-      }
-
-      .lightbox img {
-        max-width: 100%;
-        max-height: 86dvh;
-        border-radius: 16px;
       }
     </style>
   </head>
@@ -406,7 +400,7 @@
     <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
 
     <main class="app">
-      <!-- 1. Lock Screen (Passcode: 2027) -->
+      <!-- 1. Lock Screen -->
       <section class="screen active center" data-step="0">
         <div class="lock-icon">💖🔐</div>
         <div class="heading">प्रत्यक्षा के लिए</div>
@@ -421,7 +415,7 @@
         <div class="err" id="lockErr"></div>
       </section>
 
-      <!-- 2. Welcome Celebration -->
+      <!-- 2. Welcome -->
       <section class="screen center" data-step="1" onclick="goStep(2); fireBurst(32);">
         <span class="badge">🎉 Happy New Year 2027</span>
         <div class="heading">मेरी प्यारी बहन<br />प्रत्यक्षा ❤️</div>
@@ -433,7 +427,7 @@
         <div class="tap-note">आगे बढ़ने के लिए यहीं टैप करो →</div>
       </section>
 
-      <!-- 3. Parcel / Delivery Envelope -->
+      <!-- 3. Envelope -->
       <section class="screen center" data-step="2">
         <span class="badge">📦 Special Delivery</span>
         <div class="heading">एक ख़ास लिफ़ाफ़ा</div>
@@ -446,31 +440,39 @@
         <div class="tap-note">लिफ़ाफ़े पर टैप करके खोलो ✨</div>
       </section>
 
-      <!-- 4. Interactive 4 Surprise Cards -->
+      <!-- 4. 4 Cards -->
       <section class="screen center" data-step="3">
         <span class="badge">🌹 4 छोटे सरप्राइज़</span>
         <div class="heading">चारों कार्ड्स पर टैप करो</div>
         <p class="sub">हर कार्ड के अंदर तुम्हारे लिए एक प्यारी बात छुपी है।</p>
-        <div class="wish-grid" id="wishGrid">
+        <div class="wish-grid">
           <div class="wish-card" data-msg="तुम हमेशा हँसती रहो 😊💖" onclick="openWish(this)">कार्ड 1 टैप करो 💗</div>
           <div class="wish-card" data-msg="हर सपना पूरा हो ✨🌟" onclick="openWish(this)">कार्ड 2 टैप करो 💗</div>
           <div class="wish-card" data-msg="हर मुश्किल में साथ है 🤝❤️" onclick="openWish(this)">कार्ड 3 टैप करो 💗</div>
           <div class="wish-card" data-msg="हमेशा मेरी प्यारी बहन 🎀💐" onclick="openWish(this)">कार्ड 4 टैप करो 💗</div>
         </div>
         <div class="next-card" id="wishNext" style="display:none;" onclick="goStep(4); fireBurst(26);">
-          अब हमारी यादें (8 फ़ोटो) देखो →
+          अब स्वाइप करके फ़ोटोज़ देखो →
         </div>
       </section>
 
-      <!-- 5. 8-Photo Gallery -->
+      <!-- 5. Swipe Photo Stack -->
       <section class="screen" data-step="4">
         <div class="center">
-          <span class="badge">📸 हमारी यादें</span>
-          <div class="heading">प्यारी तस्वीरें</div>
-          <p class="sub">किसी भी फ़ोटो पर टैप करके बड़ा देखो।</p>
+          <span class="badge">📸 स्वाइप करके देखो</span>
+          <div class="heading">एक-एक करके यादें</div>
+          <p class="sub">ऊपर वाली फ़ोटो को बाएँ या दाएँ घिसकाओ, पीछे वाली आगे आएगी।</p>
         </div>
-        <div class="photo-grid" id="photoGrid"></div>
-        <div class="next-card" onclick="goStep(5); fireBurst(24);">
+
+        <div class="stack-wrap" id="stackWrap"></div>
+        <div class="swipe-counter" id="swipeCounter">1 / 8</div>
+
+        <div class="swipe-controls">
+          <div class="swipe-pad" onclick="swipeTop(-1)">← बाएँ हटाओ</div>
+          <div class="swipe-pad" onclick="swipeTop(1)">दाएँ हटाओ →</div>
+        </div>
+
+        <div class="next-card" id="photoNext" onclick="goStep(5); fireBurst(24);">
           अब दिल की बात (लेटर) पढ़ो →
         </div>
       </section>
@@ -490,7 +492,7 @@
         </div>
       </section>
 
-      <!-- 7. Grand Finale -->
+      <!-- 7. Finale -->
       <section class="screen center" data-step="6" onclick="fireBurst(38)">
         <span class="badge">🎆 2027</span>
         <div style="font-size: 3.6rem; margin: 8px 0;">💖🎆🌹🎉</div>
@@ -505,10 +507,6 @@
         <div class="tap-note">स्क्रीन पर टैप करके और फटाके फोड़ो 🎆💖</div>
       </section>
     </main>
-
-    <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
-      <img id="lightboxImg" alt="Full photo" />
-    </div>
 
     <script>
       const PASSCODE = '2027';
@@ -538,23 +536,22 @@
       let current = 0;
       let openedWishes = 0;
       let typingTimer = null;
+      let stackOrder = [...PHOTO_FILES];
 
       const screens = [...document.querySelectorAll('.screen')];
       const boxes = [...document.querySelectorAll('.code-box')];
       const lockErr = document.getElementById('lockErr');
       const keypad = document.getElementById('keypad');
-      const photoGrid = document.getElementById('photoGrid');
+      const stackWrap = document.getElementById('stackWrap');
+      const swipeCounter = document.getElementById('swipeCounter');
       const letterBox = document.getElementById('letterBox');
       const burstLayer = document.getElementById('burstLayer');
       const bgHearts = document.getElementById('bgHearts');
-      const lightbox = document.getElementById('lightbox');
-      const lightboxImg = document.getElementById('lightboxImg');
 
       function photoUrl(file) {
         return `./photos/${encodeURIComponent(file)}`;
       }
 
-      // Floating background hearts
       function initBgHearts() {
         const icons = ['💖', '💗', '💕', '✨', '🌹'];
         for (let i = 0; i < 18; i++) {
@@ -569,7 +566,6 @@
         }
       }
 
-      // Firecracker + heart burst
       function fireBurst(count = 28) {
         const icons = ['💖', '💗', '✨', '🎆', '🎉', '🌹', '❤️'];
         for (let i = 0; i < count; i++) {
@@ -589,6 +585,7 @@
       function goStep(index) {
         current = index;
         screens.forEach((s, i) => s.classList.toggle('active', i === current));
+        if (current === 4) renderStack();
         if (current === 5) startTypewriter();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -660,17 +657,38 @@
         }
       }
 
-      function renderPhotos() {
-        photoGrid.innerHTML = '';
-        PHOTO_FILES.forEach((file) => {
+      function renderStack() {
+        stackWrap.innerHTML = '';
+        const shown = PHOTO_FILES.length - stackOrder.length + 1;
+        swipeCounter.textContent = stackOrder.length
+          ? `${Math.min(shown, PHOTO_FILES.length)} / ${PHOTO_FILES.length}`
+          : 'सारी फ़ोटोज़ देख लीं ✨';
+
+        if (!stackOrder.length) {
+          const done = document.createElement('div');
+          done.className = 'swipe-card missing';
+          done.textContent = 'सारी फ़ोटोज़ स्वाइप हो गईं 💖 — अब लेटर पढ़ो';
+          done.onclick = () => {
+            stackOrder = [...PHOTO_FILES];
+            renderStack();
+          };
+          stackWrap.appendChild(done);
+          return;
+        }
+
+        // Render bottom-to-top so stackOrder[0] is on top
+        for (let i = stackOrder.length - 1; i >= 0; i--) {
+          const file = stackOrder[i];
           const url = photoUrl(file);
-          // Background preload for faster open
           const pre = new Image();
           pre.src = url;
 
           const card = document.createElement('div');
-          card.className = 'photo-card';
-          card.dataset.file = file;
+          card.className = 'swipe-card';
+          const depth = Math.min(i, 3);
+          card.style.zIndex = String(100 - i);
+          card.style.transform = `translateY(${depth * 8}px) scale(${1 - depth * 0.04})`;
+          card.style.opacity = String(1 - depth * 0.08);
 
           const img = document.createElement('img');
           img.src = url;
@@ -679,17 +697,68 @@
           img.onerror = () => {
             img.remove();
             card.classList.add('missing');
+            card.textContent = file;
           };
-
-          card.onclick = () => {
-            if (card.classList.contains('missing')) return;
-            lightboxImg.src = url;
-            lightbox.classList.add('open');
-          };
-
           card.appendChild(img);
-          photoGrid.appendChild(card);
+
+          if (i === 0) attachDrag(card);
+          stackWrap.appendChild(card);
+        }
+      }
+
+      function attachDrag(card) {
+        let startX = 0;
+        let dx = 0;
+        let dragging = false;
+
+        card.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          startX = e.clientX;
+          card.style.transition = 'none';
+          card.setPointerCapture(e.pointerId);
         });
+
+        card.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          dx = e.clientX - startX;
+          const rot = dx * 0.06;
+          card.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+        });
+
+        function endDrag() {
+          if (!dragging) return;
+          dragging = false;
+          card.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
+          if (Math.abs(dx) > 75) {
+            const dir = dx > 0 ? 1 : -1;
+            card.style.transform = `translateX(${dir * 420}px) rotate(${dir * 22}deg)`;
+            card.style.opacity = '0';
+            fireBurst(10);
+            setTimeout(() => {
+              stackOrder.shift();
+              renderStack();
+            }, 240);
+          } else {
+            card.style.transform = 'translateX(0) rotate(0deg)';
+          }
+          dx = 0;
+        }
+
+        card.addEventListener('pointerup', endDrag);
+        card.addEventListener('pointercancel', endDrag);
+      }
+
+      function swipeTop(dir) {
+        const top = stackWrap.querySelector('.swipe-card');
+        if (!top || !stackOrder.length) return;
+        top.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
+        top.style.transform = `translateX(${dir * 420}px) rotate(${dir * 22}deg)`;
+        top.style.opacity = '0';
+        fireBurst(10);
+        setTimeout(() => {
+          stackOrder.shift();
+          renderStack();
+        }, 240);
       }
 
       function startTypewriter() {
@@ -730,7 +799,6 @@
       }
 
       initBgHearts();
-      renderPhotos();
     </script>
   </body>
 </html>
