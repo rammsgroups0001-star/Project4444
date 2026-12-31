@@ -153,7 +153,6 @@
         50% { opacity: 1; }
       }
 
-      /* Lock Screen */
       .lock-icon {
         font-size: 2.6rem;
         margin-bottom: 8px;
@@ -211,7 +210,6 @@
         margin-top: 12px;
       }
 
-      /* Envelope */
       .envelope {
         margin: 16px auto;
         padding: 34px 18px;
@@ -234,7 +232,6 @@
         font-size: 1.7rem;
       }
 
-      /* Wish Cards */
       .wish-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -264,7 +261,6 @@
         color: var(--ink);
       }
 
-      /* Swipe Card Stack */
       .stack-wrap {
         position: relative;
         width: 100%;
@@ -334,7 +330,6 @@
         cursor: pointer;
       }
 
-      /* Letter */
       .letter-box {
         background: #fff;
         border: 1.5px solid var(--line);
@@ -465,7 +460,7 @@
         </div>
 
         <div class="stack-wrap" id="stackWrap"></div>
-        <div class="swipe-counter" id="swipeCounter">1 / 8</div>
+        <div class="swipe-counter" id="swipeCounter">1 / 9</div>
 
         <div class="swipe-controls">
           <div class="swipe-pad" onclick="swipeTop(-1)">← बाएँ हटाओ</div>
@@ -516,6 +511,8 @@
         'IMG-20261201-WA0013 (1).jpg',
         'IMG-20261201-WA0018 (1).jpg',
         'IMG-20261201-WA0028 (1).jpg',
+        'IMG-20261201-WA0056.jpg',
+        'IMG-20261201-WA0059.jpg',
         'IMG-20261217_231100_009.jpg',
         'IMG-20261217_231103_579.jpg',
         'IMG-20261217_231109_222.jpg',
@@ -550,6 +547,13 @@
 
       function photoUrl(file) {
         return `./photos/${encodeURIComponent(file)}`;
+      }
+
+      function preloadAllPhotos() {
+        PHOTO_FILES.forEach((file) => {
+          const img = new Image();
+          img.src = photoUrl(file);
+        });
       }
 
       function initBgHearts() {
@@ -676,12 +680,9 @@
           return;
         }
 
-        // Render bottom-to-top so stackOrder[0] is on top
         for (let i = stackOrder.length - 1; i >= 0; i--) {
           const file = stackOrder[i];
           const url = photoUrl(file);
-          const pre = new Image();
-          pre.src = url;
 
           const card = document.createElement('div');
           card.className = 'swipe-card';
@@ -799,6 +800,7 @@
       }
 
       initBgHearts();
+      preloadAllPhotos();
     </script>
   </body>
 </html>
